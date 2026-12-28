@@ -6,12 +6,14 @@ import { PromptPanel } from '../components/mock/PromptPanel'
 import { ResponseEditor } from '../components/mock/ResponseEditor'
 import { WritingResultsPanel } from '../components/mock/WritingResultsPanel'
 import { Button } from '../components/ui'
+import { useAuth } from '../hooks/useAuth'
 import { useAutosave } from '../hooks/useAutosave'
 import { formatDuration, useCountdown } from '../hooks/useCountdown'
 import { useGradeWriting } from '../hooks/useWriting'
 import { writingPrompts } from '../content/writingPrompts'
 import type { WritingMode } from '../types/writing'
 import { createIdempotencyKey } from '../lib/idempotency'
+import { getWritingDraftKey } from '../lib/writingDrafts'
 
 export default function WritingMock() {
   const [mode, setMode] = useState<WritingMode>('toefl')
@@ -26,8 +28,9 @@ interface WritingMockSessionProps {
 
 function WritingMockSession({ mode, onModeChange }: WritingMockSessionProps) {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const prompt = writingPrompts[mode]
-  const autosave = useAutosave(`devfluent:writing:${mode}`)
+  const autosave = useAutosave(getWritingDraftKey(user?.id ?? 'anonymous', mode))
   const [isPaused, setIsPaused] = useState(false)
   const gradeMutation = useGradeWriting()
   const isGrading = gradeMutation.isPending

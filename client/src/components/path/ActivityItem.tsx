@@ -8,23 +8,23 @@ interface ActivityItemProps {
 }
 
 const activityTypeLabels = {
-  Vocabulario: 'Vocabulario',
+  Vocabulario: 'Vocabulary',
   Speaking: 'Speaking',
-  'Slack-Escritura': 'Slack / Escritura',
+  'Slack-Escritura': 'Slack / Writing',
 } as const
 
 const statusLabels = {
-  completed: 'Completada',
-  active: 'En curso',
-  available: 'Disponible',
-  upcoming: 'Próximo',
+  completed: 'Completed',
+  active: 'In progress',
+  available: 'Available',
+  upcoming: 'Locked',
 } as const
 
 const actionLabels = {
-  completed: 'Revisar',
-  active: 'Activa',
-  available: 'Abrir',
-  upcoming: 'Próximo',
+  completed: 'Review',
+  active: 'Active',
+  available: 'Open',
+  upcoming: 'Locked',
 } as const
 
 export function ActivityItem({ activity, isSelected, onSelect }: ActivityItemProps) {

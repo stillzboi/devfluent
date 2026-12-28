@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useBlocker, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useLearnerSettings } from '../hooks/useLearnerSettings'
+import { getExamScoreError } from '../lib/examScore'
 import { updatePreferences } from '../services/preferences'
 import type { LearnerSettings } from '../types/preferences'
 import { AccountSettings } from '../components/settings/AccountSettings'
@@ -64,7 +66,17 @@ export default function Settings() {
   }
 
   function handleSave() {
-    if (activeSettings) saveMutation.mutate(activeSettings)
+    if (!activeSettings) return
+    const { examTarget, examTargetScore } = activeSettings.preferences
+    if (getExamScoreError(examTarget, examTargetScore)) {
+      // The message is next to the score field, so show that tab before moving the focus.
+      flushSync(() => setActiveTab('goals'))
+      const scoreField = document.getElementById('settings-exam-score')
+      scoreField?.focus({ preventScroll: true })
+      scoreField?.scrollIntoView({ block: 'center' })
+      return
+    }
+    saveMutation.mutate(activeSettings)
   }
 
   function renderActivePanel(settings: LearnerSettings) {

@@ -4,6 +4,7 @@ import { ErrorPatternsTable } from '../components/progress/ErrorPatternsTable'
 import { SuggestionsForYouCard } from '../components/profileSuggestions/SuggestionsForYouCard'
 import { StatCard } from '../components/progress/StatCard'
 import { useLogActivity, useProgressSummary } from '../hooks/useProgressSummary'
+import { formatCount } from '../lib/plural'
 import type { ErrorPattern } from '../types/progress'
 
 export default function Progress() {
@@ -85,7 +86,7 @@ export default function Progress() {
             <StatCard
               subtitle={`Goal: ${summary.dailyGoalMinutes} min/day`}
               title="Daily Streak"
-              value={`${summary.dailyStreak} days`}
+              value={formatCount(summary.dailyStreak, 'day')}
             />
             <StatCard
               subtitle={`${summary.recentEvaluationsCount} recent speaking/writing evaluations`}

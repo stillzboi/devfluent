@@ -79,7 +79,7 @@ export function InterestsSettings({ settings, onChange }: InterestsSettingsProps
                 {interest}
                 <button
                   aria-label={`Remove ${interest}`}
-                  className="rounded-sm font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+                  className="rounded-sm font-label pointer-coarse:size-11 text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
                   onClick={() => updatePreferences({
                     interests: preferences.interests.filter((item) => item !== interest),
                   })}

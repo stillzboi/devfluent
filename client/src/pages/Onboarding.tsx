@@ -7,6 +7,7 @@ import { LevelStep } from '../components/onboarding/LevelStep'
 import { SummaryStep } from '../components/onboarding/SummaryStep'
 import { TimeTutorStep } from '../components/onboarding/TimeTutorStep'
 import { useCompleteOnboarding } from '../hooks/useOnboarding'
+import { getExamScoreError } from '../lib/examScore'
 import type { OnboardingDraft } from '../types/onboarding'
 
 const steps = ['Goals', 'Level', 'Focus', 'Time & tutor', 'Summary']
@@ -49,6 +50,9 @@ export default function Onboarding() {
       if (draft.goals.length === 0) return 'Choose at least one goal to continue.'
       if ((draft.goals.includes('toefl') || draft.goals.includes('ielts')) && draft.examTarget === 'none') {
         return 'Choose TOEFL or IELTS as your exam target.'
+      }
+      if (getExamScoreError(draft.examTarget, draft.examTargetScore)) {
+        return 'Check your target score to continue.'
       }
     }
     if (activeStep === 1 && !draft.currentLevel) {

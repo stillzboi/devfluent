@@ -97,14 +97,14 @@ export function StudySettings({ settings, onChange }: StudySettingsProps) {
                   <div className="flex gap-1">
                     <button
                       aria-label={`Move ${label} up`}
-                      className="rounded-sm px-2 py-1 text-light-on-surface hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-40"
+                      className="rounded-sm px-2 py-1 pointer-coarse:size-11 text-light-on-surface hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-40"
                       disabled={index === 0}
                       onClick={() => moveSkill(index, -1)}
                       type="button"
                     >↑</button>
                     <button
                       aria-label={`Move ${label} down`}
-                      className="rounded-sm px-2 py-1 text-light-on-surface hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-40"
+                      className="rounded-sm px-2 py-1 pointer-coarse:size-11 text-light-on-surface hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-40"
                       disabled={index === preferences.focusSkills.length - 1}
                       onClick={() => moveSkill(index, 1)}
                       type="button"

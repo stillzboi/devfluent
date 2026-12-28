@@ -7,10 +7,10 @@ interface PathFilterTabsProps {
 }
 
 const filters: { id: PathFilter; label: string }[] = [
-  { id: 'all', label: 'Toda la ruta (5)' },
+  { id: 'all', label: 'Full path' },
   { id: 'a2', label: 'A2+ Base' },
-  { id: 'b1', label: 'B1 Remoto' },
-  { id: 'b2', label: 'B2 Entrevistas' },
+  { id: 'b1', label: 'B1 Remote' },
+  { id: 'b2', label: 'B2 Interviews' },
 ]
 
 export function PathFilterTabs({ selectedFilter, onSelectFilter }: PathFilterTabsProps) {
@@ -35,7 +35,7 @@ export function PathFilterTabs({ selectedFilter, onSelectFilter }: PathFilterTab
 
   return (
     <div
-      aria-label="Filtrar por nivel MCER"
+      aria-label="Filter by CEFR level"
       className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-md border border-light-outline-variant bg-light-surface-container p-1"
       role="tablist"
     >
@@ -46,7 +46,7 @@ export function PathFilterTabs({ selectedFilter, onSelectFilter }: PathFilterTab
           <button
             aria-controls="path-units"
             aria-selected={isSelected}
-            className={`rounded-sm px-3 py-1.5 font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+            className={`rounded-sm px-3 py-1.5 pointer-coarse:min-h-11 font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
               isSelected
                 ? 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface'
                 : 'text-light-on-surface-variant hover:text-light-on-surface'

@@ -114,7 +114,7 @@ export function FocusStep({ draft, onChange }: FocusStepProps) {
               <li key={interest}>
                 <button
                   aria-label={`Remove ${interest}`}
-                  className="rounded-full border border-light-outline-variant px-3 py-1 text-body-sm hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+                  className="rounded-full pointer-coarse:min-h-11 border border-light-outline-variant px-3 py-1 text-body-sm hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
                   onClick={() => onChange({
                     interests: draft.interests.filter((item) => item !== interest),
                   })}

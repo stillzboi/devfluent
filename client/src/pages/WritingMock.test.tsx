@@ -5,6 +5,9 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import WritingMock from './WritingMock'
 
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+}))
 vi.mock('../hooks/useWriting', () => ({
   useGradeWriting: () => ({
     data: undefined,

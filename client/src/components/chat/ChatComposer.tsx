@@ -28,7 +28,7 @@ export function ChatComposer({ isSending = false, onChange, onSend, value }: Cha
           className="min-h-16 min-w-0 flex-1 resize-none rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"
           id="chat-input"
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Write your reply in English (e.g., After seeing the numbers, he agreed to test my approach...)"
+          placeholder="Write your reply in English…"
           rows={2}
           value={value}
         />

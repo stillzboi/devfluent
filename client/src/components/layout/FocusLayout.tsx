@@ -44,7 +44,7 @@ export default function FocusLayout({
               variant="secondary"
             >
               <Icon name="arrow_back" />
-              {exitLabel}
+              <span className="max-[379px]:sr-only">{exitLabel}</span>
             </Button>
             <h1 className="hidden truncate font-title text-title-md text-light-on-surface sm:block">
               {title}

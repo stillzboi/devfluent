@@ -7,7 +7,9 @@ import {
 } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { AuthContext } from './auth-context'
+import { queryClient } from '../lib/queryClient'
 import { openedFromRecoveryLink, supabase } from '../lib/supabase'
+import { clearWritingDrafts } from '../lib/writingDrafts'
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null)
@@ -34,6 +36,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       if (event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
         setIsPasswordRecovery(false)
       }
+      // Cached answers belong to the account that just left.
+      if (event === 'SIGNED_OUT') queryClient.clear()
       setLoading(false)
     })
 
@@ -59,10 +63,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, [])
 
+  const userId = user?.id
   const signOut = useCallback(async () => {
-    const { error: signOutError } = await supabase.auth.signOut()
+    // The default scope would also end the sessions on the user's other devices.
+    const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' })
     if (signOutError) throw signOutError
-  }, [])
+    if (userId) clearWritingDrafts(userId)
+  }, [userId])
 
   const value = useMemo(
     () => ({ user, session, loading, error, isPasswordRecovery, signOut }),

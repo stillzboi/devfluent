@@ -122,6 +122,27 @@ describe('Settings page', () => {
     expect(await screen.findByRole('dialog', { name: 'Unsaved changes' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Stay' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Leave page' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+  })
+
+  it('does not save a score outside the exam range', async () => {
+    const user = userEvent.setup()
+    vi.mocked(updatePreferences).mockClear()
+    renderSettings()
+
+    await user.selectOptions(await screen.findByLabelText('Exam'), 'ielts')
+    await user.type(screen.getByLabelText('Target score (optional)'), '95')
+    await user.click(screen.getByRole('tab', { name: 'Tutor' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('IELTS score from 0 to 9')
+    expect(screen.getByLabelText('Target score (optional)')).toBeInvalid()
+    expect(screen.getByLabelText('Target score (optional)')).toHaveFocus()
+    expect(updatePreferences).not.toHaveBeenCalled()
   })
 })

@@ -1,3 +1,4 @@
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 
 const apiUrl = import.meta.env.VITE_API_URL
@@ -15,19 +16,14 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   if (!session?.access_token) {
     throw new Error('You must be signed in to call the API.')
   }
-  headers.set('Authorization', `Bearer ${session.access_token}`)
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
 
-  let response: Response
-  try {
-    response = await fetch(`${apiUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`, {
-      ...init,
-      headers,
-    })
-  } catch {
-    throw new Error('Could not connect to the API. Check the server and try again.')
+  let response = await sendRequest(path, init, headers, session.access_token)
+  if (response.status === 401) {
+    const accessToken = await renewSession()
+    if (accessToken) response = await sendRequest(path, init, headers, accessToken)
   }
 
   const body = await response.text()
@@ -36,6 +32,32 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   }
 
   return JSON.parse(body) as T
+}
+
+async function sendRequest(
+  path: string,
+  init: RequestInit,
+  headers: Headers,
+  accessToken: string,
+): Promise<Response> {
+  headers.set('Authorization', `Bearer ${accessToken}`)
+  try {
+    return await fetch(`${apiUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`, {
+      ...init,
+      headers,
+    })
+  } catch {
+    throw new Error('Could not connect to the API. Check the server and try again.')
+  }
+}
+
+// The API can reject a token that has not expired, such as one from a closed session.
+async function renewSession(): Promise<string | null> {
+  const { data, error } = await supabase.auth.refreshSession()
+  if (data.session) return data.session.access_token
+  // Signing out locally sends the user to /login. A temporary failure keeps the session.
+  if (!isAuthRetryableFetchError(error) && error?.status !== 429) await supabase.auth.signOut({ scope: 'local' })
+  return null
 }
 
 function getErrorMessage(body: string, status: number): string {

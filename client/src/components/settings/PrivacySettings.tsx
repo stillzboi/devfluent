@@ -26,7 +26,7 @@ export function PrivacySettings({ settings, onChange }: PrivacySettingsProps) {
         <button
           aria-checked={isEnabled}
           aria-label="Save my transcripts"
-          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${isEnabled ? 'bg-light-primary' : 'bg-light-outline-variant'}`}
+          className={`relative h-7 w-12 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2 pointer-coarse:after:content-[''] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${isEnabled ? 'bg-light-primary' : 'bg-light-outline-variant'}`}
           onClick={() => onChange({
             preferences: { ...settings.preferences, saveTranscripts: !isEnabled },
           })}

@@ -110,7 +110,7 @@ export default function Chat() {
           ) : null}
           {!conversationsQuery.isLoading && !conversationsQuery.isError && conversations.length > 0 && (
             <select
-              className="min-h-10 max-w-64 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 font-body text-body-sm text-light-on-surface"
+              className="min-h-10 pointer-coarse:min-h-11 max-w-64 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 font-body text-body-sm text-light-on-surface"
               id="conversation-select"
               onChange={(event) => {
                 setConversationSelection(event.target.value || null)

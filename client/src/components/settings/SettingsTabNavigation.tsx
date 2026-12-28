@@ -33,7 +33,7 @@ export function SettingsTabNavigation({ activeTab, onSelect }: SettingsTabNaviga
         <button
           aria-controls={`settings-panel-${tab.id}`}
           aria-selected={activeTab === tab.id}
-          className={`shrink-0 border-b-2 px-3 py-2 font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${activeTab === tab.id ? 'border-light-primary text-light-on-surface' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'}`}
+          className={`shrink-0 pointer-coarse:min-h-11 border-b-2 px-3 py-2 font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${activeTab === tab.id ? 'border-light-primary text-light-on-surface' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'}`}
           id={`settings-tab-${tab.id}`}
           key={tab.id}
           onClick={() => onSelect(tab.id)}

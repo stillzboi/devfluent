@@ -19,6 +19,14 @@ const statusVariants: Record<UnitStatus, 'neutral' | 'success' | 'warning'> = {
   Meta: 'neutral',
 }
 
+const statusLabels: Record<UnitStatus, string> = {
+  Completado: 'Completed',
+  'En curso': 'In progress',
+  Disponible: 'Available',
+  Próximo: 'Locked',
+  Meta: 'Goal',
+}
+
 export function UnitCard({
   unit,
   isRecommended = false,
@@ -40,9 +48,10 @@ export function UnitCard({
 
   return (
     <Card
-      className={`overflow-hidden p-0 ${
+      className={`overflow-hidden ${
         unit.status === 'En curso' ? 'border-light-primary' : ''
       } ${isUpcoming ? 'opacity-60' : ''}`}
+      padding="none"
       role="article"
     >
       <h2 className="m-0">
@@ -64,10 +73,10 @@ export function UnitCard({
                     : 'text-light-on-surface-variant'
                 }`}
               >
-                UNIDAD {String(unit.number).padStart(2, '0')} · {unit.level}
+                UNIT {String(unit.number).padStart(2, '0')} · {unit.level}
               </span>
               <Badge variant={statusVariants[unit.status]}>
-                {unit.status} · {completedActivities}/{unit.activities.length}
+                {statusLabels[unit.status]} · {completedActivities}/{unit.activities.length}
               </Badge>
               {isRecommended && <Badge variant="success">Recommended for you</Badge>}
             </span>

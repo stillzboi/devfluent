@@ -116,7 +116,7 @@ export default function Interview() {
   const roundQuestions = getRoundQuestions(activeTrack)
   const isSummary = activeProgress.step >= roundQuestions.length
   const question = isSummary ? null : roundQuestions[activeProgress.step]
-  const questionNumber = isSummary ? roundQuestions.length : (activeProgress.step + 1) % 5 + 1
+  const questionNumber = isSummary ? roundQuestions.length : activeProgress.step + 1
   const answer = question ? activeProgress.answers[question.id] ?? '' : ''
   const questionId = question?.id
   const { remainingSeconds, isExpired, isLowTime, reset } = useCountdown(
@@ -280,9 +280,8 @@ export default function Interview() {
   }
 
   function buildInterviewAnswers(track: InterviewTrack): InterviewAnswer[] {
-    return getRoundQuestions(track).map((roundQuestion) => ({
-      questionNumber:
-        interviewQuestions[track].findIndex(({ id }) => id === roundQuestion.id) + 1,
+    return getRoundQuestions(track).map((roundQuestion, index) => ({
+      questionNumber: index + 1,
       questionId: roundQuestion.id,
       question: roundQuestion.prompt,
       answer: progress[track].answers[roundQuestion.id] ?? '',

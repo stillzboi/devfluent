@@ -78,6 +78,9 @@ Object.defineProperty(window, 'speechSynthesis', {
   value: speechSynthesisFake,
 })
 
+// jsdom does not implement scrolling.
+Element.prototype.scrollIntoView = vi.fn()
+
 afterEach(() => {
   cleanup()
   localStorageFake.clear()

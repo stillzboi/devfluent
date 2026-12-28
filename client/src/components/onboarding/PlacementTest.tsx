@@ -63,8 +63,11 @@ export function PlacementTest({ onUseLevel, onChooseAnother }: PlacementTestProp
           {questionsQuery.isLoading && <p role="status">Loading placement test…</p>}
           {questionsQuery.isError && (
             <div className="flex flex-wrap items-center gap-gutter-sm" role="alert">
-              <span>{questionsQuery.error.message}</span>
+              <p className="w-full">
+                The placement test is unavailable right now. Try again, or choose your level manually.
+              </p>
               <Button onClick={() => void questionsQuery.refetch()} variant="secondary">Retry</Button>
+              <Button onClick={() => setIsTakingTest(false)} variant="ghost">Choose a level manually</Button>
             </div>
           )}
           {question && questionsQuery.data && (

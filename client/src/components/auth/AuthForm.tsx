@@ -83,7 +83,7 @@ export function AuthForm({
           </label>
           {!isRegister && (
             <button
-              className="rounded-sm font-mono text-label-sm text-light-primary pointer-coarse:-my-1.5 pointer-coarse:py-1.5 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              className="rounded-sm font-mono text-label-sm text-light-primary pointer-coarse:-my-2 pointer-coarse:min-h-11 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
               disabled={isLoading}
               onClick={onForgotPassword}
               type="button"

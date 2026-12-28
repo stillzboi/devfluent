@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Button } from '../ui'
 
 interface UnsavedChangesDialogProps {
@@ -11,6 +12,14 @@ export function UnsavedChangesDialog({
   onStay,
   onDiscard,
 }: UnsavedChangesDialogProps) {
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') onStay()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onStay])
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-gutter-md">
       <section

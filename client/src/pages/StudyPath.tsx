@@ -112,9 +112,9 @@ export default function StudyPath() {
         </div>
       ) : units.length === 0 ? (
         <Card className="flex flex-col gap-gutter-sm" padding="lg">
-          <h1 className="font-headline text-headline-md text-light-on-surface">Study path is empty</h1>
+          <h1 className="font-headline text-headline-md text-light-on-surface">Your study path isn’t ready yet</h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Load the study-path seed data in Supabase, then retry.
+            We couldn’t find any units. Try again later, or practice from another section.
           </p>
           <Button className="w-fit" onClick={() => void pathQuery.refetch()} variant="secondary">Retry</Button>
         </Card>
@@ -146,7 +146,7 @@ export default function StudyPath() {
           )}
 
           <div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
-            <section aria-label="Unidades de la ruta de estudio" className="flex min-w-0 flex-col gap-gutter-md lg:col-span-7">
+            <section aria-label="Study path units" className="flex min-w-0 flex-col gap-gutter-md lg:col-span-7">
               <PathFilterTabs onSelectFilter={handleFilterChange} selectedFilter={selectedFilter} />
               <div
                 aria-labelledby={`path-filter-${selectedFilter}`}
@@ -172,7 +172,7 @@ export default function StudyPath() {
               </div>
             </section>
 
-            <aside aria-label="Módulo activo y sesión de hoy" className="min-w-0 lg:sticky lg:top-20 lg:col-span-5">
+            <aside aria-label="Today's session" className="min-w-0 lg:sticky lg:top-20 lg:col-span-5">
               {selectedActivityEntry && (
                 <TodayPanel
                   activity={selectedActivityEntry.activity}
