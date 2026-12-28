@@ -1,4 +1,4 @@
-import { Button, Card } from '../ui'
+import { Button, Card, Icon } from '../ui'
 
 interface QuestionCardProps {
   question: string
@@ -50,9 +50,7 @@ export function QuestionCard({
           size="sm"
           variant="secondary"
         >
-          <span aria-hidden="true" className="material-symbols-outlined text-body-md">
-            volume_up
-          </span>
+          <Icon name="volume_up" />
           Listen
         </Button>
       </header>
@@ -116,9 +114,7 @@ export function QuestionCard({
           onClick={onSpeakToggle}
           variant="secondary"
         >
-          <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-            {isListening ? 'stop_circle' : 'mic'}
-          </span>
+          <Icon name={isListening ? 'stop_circle' : 'mic'} />
           {isListening ? 'Stop' : 'Speak Answer'}
         </Button>
         <Button onClick={onNext}>

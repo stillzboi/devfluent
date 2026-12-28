@@ -7,7 +7,7 @@ import {
 } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { AuthContext } from './auth-context'
-import { supabase } from '../lib/supabase'
+import { openedFromRecoveryLink, supabase } from '../lib/supabase'
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null)
@@ -27,7 +27,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setSession(nextSession)
       setUser(nextSession?.user ?? null)
       setError(null)
-      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true)
+      // Supabase can report the session before PASSWORD_RECOVERY, and /login would redirect.
+      const isRecoverySession =
+        event === 'INITIAL_SESSION' && openedFromRecoveryLink && nextSession !== null
+      if (event === 'PASSWORD_RECOVERY' || isRecoverySession) setIsPasswordRecovery(true)
       if (event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
         setIsPasswordRecovery(false)
       }
@@ -39,6 +42,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       if (sessionError) throw sessionError
       setSession(data.session)
       setUser(data.session?.user ?? null)
+      if (openedFromRecoveryLink && data.session) setIsPasswordRecovery(true)
       setLoading(false)
     }).catch(() => {
       if (!active || receivedAuthEvent) return

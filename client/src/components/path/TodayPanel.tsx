@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Activity, Unit } from '../../types/path'
 import type { Accent, FocusSkill } from '../../types/onboarding'
-import { Badge, Button, Card } from '../ui'
+import { Badge, Button, Card, Icon } from '../ui'
 
 interface TodayPanelProps {
   activity: Activity
@@ -137,9 +137,7 @@ export function TodayPanel({
               size="icon"
               variant="secondary"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-                volume_up
-              </span>
+              <Icon name="volume_up" />
             </Button>
           </div>
           <p className="font-mono text-mono-md leading-relaxed text-light-on-surface">
@@ -162,15 +160,11 @@ export function TodayPanel({
 
       <footer className="flex flex-wrap justify-between gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
         <Button className="flex-1" onClick={() => onPractice(activity)}>
-          <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-            play_arrow
-          </span>
+          <Icon name="play_arrow" />
           Practicar
         </Button>
         <Button disabled={isCompleted || isCompleting} onClick={onComplete} variant="secondary">
-          <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-            check
-          </span>
+          <Icon name="check" />
           {isCompleting ? 'Guardando…' : 'Hecho'}
         </Button>
       </footer>

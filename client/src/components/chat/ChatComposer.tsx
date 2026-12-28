@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react'
-import { Button } from '../ui'
+import { Button, Icon } from '../ui'
 
 interface ChatComposerProps {
   value: string
@@ -37,9 +37,7 @@ export function ChatComposer({ isSending = false, onChange, onSend, value }: Cha
         </span>
         <div className="flex shrink-0 justify-end gap-gutter-xs">
           <Button disabled={!value.trim() || isSending} type="submit">
-            <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-              send
-            </span>
+            <Icon name="send" />
             <span>{isSending ? 'Sending…' : 'Send'}</span>
           </Button>
         </div>

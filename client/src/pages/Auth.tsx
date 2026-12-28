@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react'
+import { Navigate } from 'react-router-dom'
 import { AuthForm } from '../components/auth/AuthForm'
 import { SocialButtons } from '../components/auth/SocialButtons'
 import AuthLayout from '../components/layout/AuthLayout'
@@ -11,10 +12,11 @@ import { useAuth } from '../hooks/useAuth'
 const oauthEnabled = import.meta.env.VITE_ENABLE_OAUTH === 'true'
 
 export default function Auth() {
-  const { isPasswordRecovery } = useAuth()
+  const { isPasswordRecovery, user } = useAuth()
   const auth = useAuthForm()
 
   if (isPasswordRecovery) return <PasswordRecoveryForm />
+  if (user) return <Navigate replace to="/path" />
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const tabs = Array.from(
@@ -55,7 +57,7 @@ export default function Auth() {
           <button
             aria-controls="auth-form"
             aria-selected={auth.mode === 'signin'}
-            className={`rounded-sm py-2 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+            className={`rounded-sm py-2 pointer-coarse:min-h-11 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
               auth.mode === 'signin'
                 ? 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface'
                 : 'text-light-on-surface-variant hover:text-light-on-surface'
@@ -73,7 +75,7 @@ export default function Auth() {
           <button
             aria-controls="auth-form"
             aria-selected={auth.mode === 'register'}
-            className={`rounded-sm py-2 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+            className={`rounded-sm py-2 pointer-coarse:min-h-11 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
               auth.mode === 'register'
                 ? 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface'
                 : 'text-light-on-surface-variant hover:text-light-on-surface'

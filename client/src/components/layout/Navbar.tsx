@@ -1,3 +1,4 @@
+import { Icon } from '../ui'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate, type NavLinkRenderProps } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
@@ -86,12 +87,7 @@ export default function Navbar() {
 
         <div className="flex shrink-0 items-center gap-gutter-sm">
           <div className="hidden items-center gap-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container-low px-2.5 py-1 tabular-nums sm:flex">
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined text-body-lg text-light-secondary"
-            >
-              local_fire_department
-            </span>
+            <Icon className="text-light-secondary" name="local_fire_department" />
             <span
               aria-label={progressLabel}
               className="font-mono text-label-sm text-light-on-surface"

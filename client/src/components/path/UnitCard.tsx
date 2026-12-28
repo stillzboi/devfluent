@@ -1,4 +1,4 @@
-import { Badge, Card } from '../ui'
+import { Badge, Card, Icon } from '../ui'
 import type { Unit, UnitStatus } from '../../types/path'
 import { ActivityItem } from './ActivityItem'
 
@@ -76,14 +76,12 @@ export function UnitCard({
               {unit.description}
             </span>
           </span>
-          <span
-            aria-hidden="true"
-            className={`material-symbols-outlined shrink-0 text-light-on-surface-variant transition-transform duration-surface-enter ${
+          <Icon
+            className={`text-light-on-surface-variant transition-transform duration-surface-enter ${
               isExpanded ? 'rotate-180' : ''
             }`}
-          >
-            expand_more
-          </span>
+            name="expand_more"
+          />
         </button>
       </h2>
 

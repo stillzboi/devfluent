@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Badge, Button, Card } from '../ui'
+import { Badge, Button, Card, Icon } from '../ui'
 import type { VocabCard, ReviewRating } from '../../services/vocab'
 import type { Accent } from '../../types/onboarding'
 
@@ -68,9 +68,7 @@ export function Flashcard({
             size="icon"
             variant="secondary"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-              volume_up
-            </span>
+            <Icon name="volume_up" />
           </Button>
         </header>
 

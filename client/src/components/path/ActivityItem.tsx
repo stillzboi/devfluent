@@ -1,3 +1,4 @@
+import { Icon } from '../ui'
 import type { Activity } from '../../types/path'
 
 interface ActivityItemProps {
@@ -51,18 +52,16 @@ export function ActivityItem({ activity, isSelected, onSelect }: ActivityItemPro
       type="button"
     >
       <span className="flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden="true"
-          className={`material-symbols-outlined shrink-0 text-body-lg ${
+        <Icon
+          className={
             activity.status === 'completed'
               ? 'text-light-primary'
               : activity.status === 'active'
                 ? 'text-light-secondary'
                 : 'text-light-on-surface-variant'
-          }`}
-        >
-          {icon}
-        </span>
+          }
+          name={icon}
+        />
         <span className="flex min-w-0 flex-col">
           <span className="font-label text-label-md text-light-on-surface">{activity.title}</span>
           <span className="font-mono text-label-sm text-light-on-surface-variant">
