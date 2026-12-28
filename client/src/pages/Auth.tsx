@@ -7,6 +7,9 @@ import { Card } from '../components/ui'
 import { PasswordRecoveryForm } from '../components/auth/PasswordRecoveryForm'
 import { useAuth } from '../hooks/useAuth'
 
+// GitHub y Google se muestran solo cuando están configurados en Supabase.
+const oauthEnabled = import.meta.env.VITE_ENABLE_OAUTH === 'true'
+
 export default function Auth() {
   const { isPasswordRecovery } = useAuth()
   const auth = useAuthForm()
@@ -87,18 +90,22 @@ export default function Auth() {
           </button>
         </div>
 
-        <SocialButtons
-          disabled={auth.isLoading}
-          onSelectProvider={auth.signInWithOAuth}
-        />
+        {oauthEnabled && (
+          <>
+            <SocialButtons
+              disabled={auth.isLoading}
+              onSelectProvider={auth.signInWithOAuth}
+            />
 
-        <div className="flex items-center gap-gutter-sm" role="separator">
-          <span aria-hidden="true" className="flex-1 border-t border-light-outline-variant" />
-          <span className="font-mono text-label-sm text-light-on-surface-variant">
-            or with email
-          </span>
-          <span aria-hidden="true" className="flex-1 border-t border-light-outline-variant" />
-        </div>
+            <div className="flex items-center gap-gutter-sm" role="separator">
+              <span aria-hidden="true" className="flex-1 border-t border-light-outline-variant" />
+              <span className="font-mono text-label-sm text-light-on-surface-variant">
+                or with email
+              </span>
+              <span aria-hidden="true" className="flex-1 border-t border-light-outline-variant" />
+            </div>
+          </>
+        )}
 
         <AuthForm
           fieldErrors={auth.fieldErrors}
