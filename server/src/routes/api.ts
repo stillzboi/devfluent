@@ -137,6 +137,7 @@ apiRouter.get('/conversations/:id/messages', requireAuth, async (request, respon
       .eq('conversation_id', parsedId.data)
       .eq('user_id', userId)
       .order('created_at', { ascending: true })
+      .order('role', { ascending: false })
 
     if (messagesError) {
       response.status(500).json({ error: 'Unable to load conversation messages.' })

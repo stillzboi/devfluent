@@ -100,7 +100,9 @@ export async function chatWithTutor(
         .select('role, content')
         .eq('conversation_id', conversationId)
         .eq('user_id', userId)
+        // Cada pregunta y su respuesta comparten la misma hora: el rol desempata.
         .order('created_at', { ascending: false })
+        .order('role', { ascending: true })
         .limit(10)
 
       if (messagesError) {
