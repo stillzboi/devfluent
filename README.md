@@ -98,7 +98,7 @@ The study path endpoints are `GET /api/path` and `POST /api/path/activities/:id/
 
 ## Supabase database
 
-In the Supabase Dashboard, open **SQL Editor** for your project and run `supabase/migrations/001_init.sql` through `supabase/migrations/012_profile_suggestions.sql` in order. If migrations `001`–`007` are already applied, run only `008_learning_personalization.sql` through `012_profile_suggestions.sql`; do not rerun the previous migrations. Run `supabase/seed.sql` to load the study-path units and activities, and `supabase/seed_placement.sql` to load placement-test questions. Both seed scripts are safe to run again.
+In the Supabase Dashboard, open **SQL Editor** for your project and run `supabase/migrations/001_init.sql` through `supabase/migrations/013_service_role_grants.sql` in order. If migrations `001`–`007` are already applied, run only `008_learning_personalization.sql` through `012_profile_suggestions.sql`; do not rerun the previous migrations. Run `supabase/seed.sql` to load the study-path units and activities, and `supabase/seed_placement.sql` to load placement-test questions. Both seed scripts are safe to run again.
 
 ## Checks
 

@@ -3,6 +3,7 @@ services:
     name: devfluent-api
     runtime: node
     plan: free
+    region: oregon
     buildCommand: npm ci && npm run build --workspace server
     startCommand: npm run start --workspace server
     healthCheckPath: /api/health
