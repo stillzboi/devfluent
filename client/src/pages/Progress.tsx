@@ -85,7 +85,7 @@ export default function Progress() {
             <StatCard
               subtitle={`Goal: ${summary.dailyGoalMinutes} min/day`}
               title="Daily Streak"
-              value={`${summary.dailyStreak} days`}
+              value={`${summary.dailyStreak} ${summary.dailyStreak === 1 ? 'day' : 'days'}`}
             />
             <StatCard
               subtitle={`${summary.recentEvaluationsCount} recent speaking/writing evaluations`}

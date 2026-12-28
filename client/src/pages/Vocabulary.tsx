@@ -116,7 +116,7 @@ export default function Vocabulary() {
       onSuccess: ({ cards: generatedCards, duplicatesSkipped }) => {
         setActionNotice(
           generatedCards.length > 0
-            ? `${generatedCards.length} cards generated${duplicatesSkipped ? `; ${duplicatesSkipped} duplicates skipped` : ''}.`
+            ? `${generatedCards.length} ${generatedCards.length === 1 ? 'card' : 'cards'} generated${duplicatesSkipped ? `; ${duplicatesSkipped} duplicates skipped` : ''}.`
             : 'No new cards were added because those terms already exist.',
         )
       },

@@ -21,6 +21,8 @@ import type {
 import { useLearnerSettings } from '../hooks/useLearnerSettings'
 
 const QUESTION_SECONDS = 2 * 60
+// Same limit as the text box and the server.
+const MAX_ANSWER_LENGTH = 2500
 
 interface TrackProgress {
   step: number
@@ -74,7 +76,11 @@ export default function Interview() {
   >({})
   const evaluationMutation = useEvaluateInterview()
   const [listenError, setListenError] = useState<string | null>(null)
-  const speechTargetRef = useRef<{ track: InterviewTrack; questionId: string } | null>(null)
+  const speechTargetRef = useRef<{
+    track: InterviewTrack
+    questionId: string
+    previousAnswer: string
+  } | null>(null)
   const saveRecognizedTranscript = useCallback((nextTranscript: string) => {
     const target = speechTargetRef.current
     if (!target || !nextTranscript.trim()) return
@@ -87,7 +93,9 @@ export default function Interview() {
           ...targetProgress,
           answers: {
             ...targetProgress.answers,
-            [target.questionId]: nextTranscript,
+            // Each recording starts empty: keep what was already typed or said.
+            [target.questionId]: [target.previousAnswer, nextTranscript].filter(Boolean).join(' ')
+              .slice(0, MAX_ANSWER_LENGTH),
           },
         },
       }
@@ -215,7 +223,11 @@ export default function Interview() {
       return
     }
 
-    speechTargetRef.current = { track: activeTrack, questionId: question.id }
+    speechTargetRef.current = {
+      track: activeTrack,
+      questionId: question.id,
+      previousAnswer: answer.trim(),
+    }
     setProgress((current) => ({
       ...current,
       [activeTrack]: {

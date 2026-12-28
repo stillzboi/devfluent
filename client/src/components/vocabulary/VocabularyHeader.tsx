@@ -33,7 +33,7 @@ export function VocabularyHeader({
             aria-live="polite"
             className="font-headline text-headline-md text-light-secondary"
           >
-            {dueCount} cards
+            {dueCount} {dueCount === 1 ? 'card' : 'cards'}
           </dd>
         </div>
         <div className="flex flex-col gap-gutter-xs">

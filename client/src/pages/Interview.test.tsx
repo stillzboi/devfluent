@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
@@ -26,4 +26,41 @@ it('numbers the questions from 1 to 5 in order', async () => {
   }
   expect(screen.getByText(new RegExp(`^Q1\\. ${interviewQuestions.behavioral[0].prompt.slice(0, 20)}`)))
     .toBeInTheDocument()
+})
+
+it('adds a new recording to the answer instead of erasing it', async () => {
+  type Result = { isFinal: boolean; 0: { transcript: string } }
+  class FakeRecognition {
+    static last: FakeRecognition
+    onresult: ((event: { resultIndex: number; results: Result[] }) => void) | null = null
+    onend: (() => void) | null = null
+    constructor() {
+      FakeRecognition.last = this
+    }
+    start() {}
+    stop() {
+      this.onend?.()
+    }
+    abort() {}
+    hear(transcript: string) {
+      this.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript } }] })
+    }
+  }
+  vi.stubGlobal('SpeechRecognition', FakeRecognition)
+  const user = userEvent.setup()
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter><Interview /></MemoryRouter>
+    </QueryClientProvider>,
+  )
+
+  const answer = screen.getByRole('textbox')
+  await user.type(answer, 'I led the project.')
+  for (const sentence of ['I fixed the bug.', 'We saved money.']) {
+    await user.click(screen.getByRole('button', { name: /Speak Answer/ }))
+    act(() => FakeRecognition.last.hear(sentence))
+    await user.click(screen.getByRole('button', { name: /Stop/ }))
+  }
+  expect(answer).toHaveValue('I led the project. I fixed the bug. We saved money.')
+  vi.unstubAllGlobals()
 })

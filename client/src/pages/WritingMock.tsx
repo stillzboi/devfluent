@@ -6,6 +6,7 @@ import { PromptPanel } from '../components/mock/PromptPanel'
 import { ResponseEditor } from '../components/mock/ResponseEditor'
 import { WritingResultsPanel } from '../components/mock/WritingResultsPanel'
 import { Button } from '../components/ui'
+import { useAuth } from '../hooks/useAuth'
 import { useAutosave } from '../hooks/useAutosave'
 import { formatDuration, useCountdown } from '../hooks/useCountdown'
 import { useGradeWriting } from '../hooks/useWriting'
@@ -27,7 +28,9 @@ interface WritingMockSessionProps {
 function WritingMockSession({ mode, onModeChange }: WritingMockSessionProps) {
   const navigate = useNavigate()
   const prompt = writingPrompts[mode]
-  const autosave = useAutosave(`devfluent:writing:${mode}`)
+  const { user } = useAuth()
+  // One draft per account: a shared browser must not show someone else's text.
+  const autosave = useAutosave(`devfluent:writing:${user?.id ?? 'guest'}:${mode}`)
   const [isPaused, setIsPaused] = useState(false)
   const gradeMutation = useGradeWriting()
   const isGrading = gradeMutation.isPending
