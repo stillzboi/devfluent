@@ -1,4 +1,4 @@
-# Fluent Path
+# DevFluent
 
 A React learning app and API for a Spanish-speaking learner progressing from B1 to B2.
 
