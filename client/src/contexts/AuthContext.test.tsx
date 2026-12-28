@@ -1,9 +1,10 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from './AuthContext'
-import { queryClient } from '../lib/queryClient'
 import { useAuth } from '../hooks/useAuth'
 
 const client = vi.hoisted(() => ({
@@ -37,6 +38,17 @@ function SignOutButton() {
   return <button onClick={() => void signOut()} type="button">Sign out</button>
 }
 
+let queryClient: QueryClient
+
+function renderProvider(children?: ReactNode) {
+  queryClient = new QueryClient()
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>{children}</AuthProvider>
+    </QueryClientProvider>,
+  )
+}
+
 const session = { user: { id: 'test-user' } } as Session
 
 describe('AuthProvider password recovery', () => {
@@ -50,14 +62,14 @@ describe('AuthProvider password recovery', () => {
     [false, session, 'normal'],
   ])('recovery link %s reports %s as %s', (openedFromLink, initialSession, expected) => {
     client.openedFromRecoveryLink = openedFromLink
-    render(<AuthProvider><RecoveryState /></AuthProvider>)
+    renderProvider(<RecoveryState />)
     act(() => client.emit('INITIAL_SESSION', initialSession))
     expect(screen.getByText(expected)).toBeInTheDocument()
   })
 
   it('leaves recovery once the password is updated', () => {
     client.openedFromRecoveryLink = true
-    render(<AuthProvider><RecoveryState /></AuthProvider>)
+    renderProvider(<RecoveryState />)
     act(() => client.emit('INITIAL_SESSION', session))
     act(() => client.emit('USER_UPDATED', session))
     expect(screen.getByText('normal')).toBeInTheDocument()
@@ -70,9 +82,9 @@ describe('AuthProvider sign out', () => {
     localStorage.setItem('devfluent:writing:test-user:toefl', 'private')
     localStorage.setItem('devfluent:writing:toefl', 'legacy')
     localStorage.setItem('devfluent:writing:other-user:toefl', 'keep')
-    queryClient.setQueryData(['preferences'], 'cached')
-    render(<AuthProvider><SignOutButton /></AuthProvider>)
+    renderProvider(<SignOutButton />)
     act(() => client.emit('INITIAL_SESSION', session))
+    queryClient.setQueryData(['preferences'], 'cached')
 
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
     act(() => client.emit('SIGNED_OUT', null))
@@ -82,5 +94,19 @@ describe('AuthProvider sign out', () => {
     expect(localStorage.getItem('devfluent:writing:toefl')).toBeNull()
     expect(localStorage.getItem('devfluent:writing:other-user:toefl')).toBe('keep')
     expect(queryClient.getQueryData(['preferences'])).toBeUndefined()
+  })
+})
+
+describe('AuthProvider cached data', () => {
+  it('forgets the previous learner data only when the account changes', () => {
+    renderProvider()
+    act(() => client.emit('SIGNED_IN', session))
+    queryClient.setQueryData(['chat', 'conversations'], ['private chat'])
+
+    act(() => client.emit('TOKEN_REFRESHED', session))
+    expect(queryClient.getQueryData(['chat', 'conversations'])).toEqual(['private chat'])
+
+    act(() => client.emit('SIGNED_IN', { user: { id: 'other-user' } } as Session))
+    expect(queryClient.getQueryData(['chat', 'conversations'])).toBeUndefined()
   })
 })

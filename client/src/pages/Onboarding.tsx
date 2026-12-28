@@ -65,6 +65,7 @@ export default function Onboarding() {
       if (!Number.isInteger(draft.dailyGoalMinutes) || draft.dailyGoalMinutes < 5) {
         return 'Choose at least 5 study minutes per day.'
       }
+      if (draft.dailyGoalMinutes > 1440) return 'A day has 1440 minutes. Choose a smaller goal.'
       if (draft.studyDays.length === 0) return 'Choose at least one study day.'
     }
     return ''

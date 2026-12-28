@@ -50,7 +50,7 @@ export async function evaluateSpeaking(
     maxTokens: 1400,
   })
 
-  return saveEvaluationAtomically({
+  const saved = await saveEvaluationAtomically({
     userId,
     idempotencyKey,
     type: 'speaking',
@@ -77,4 +77,9 @@ export async function evaluateSpeaking(
     errorCode: 'SPEAKING_SAVE_FAILED',
     errorMessage: 'Unable to save the speaking evaluation.',
   })
+
+  // Without saved transcripts the stored row has no text, but the learner still sees it once.
+  return learnerContext.saveTranscripts
+    ? saved
+    : { ...saved, b2UpgradeSuggestion: evaluation.b2UpgradeSuggestion }
 }

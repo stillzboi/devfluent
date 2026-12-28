@@ -29,7 +29,7 @@ function RetryNotice({ message, onRetry }: { message: string; onRetry: () => voi
 
 export default function Vocabulary() {
   const [selectedDeckId, setSelectedDeckId] = useState<string | null>(null)
-  const [isRevealed, setIsRevealed] = useState(false)
+  const [revealedCardId, setRevealedCardId] = useState<string | null>(null)
   const [topic, setTopic] = useState('')
   const [manualTerm, setManualTerm] = useState('')
   const [manualDefinition, setManualDefinition] = useState('')
@@ -61,6 +61,8 @@ export default function Vocabulary() {
     (card.deck?.trim() || 'Engineering English') === activeDeckId,
   )
   const currentCard = activeCards[0]
+  // Tied to the card, so the next one never starts with its answer visible.
+  const isRevealed = currentCard !== undefined && revealedCardId === currentCard.id
   const stats = statsQuery.data
 
   function review(rating: ReviewRating) {
@@ -70,7 +72,7 @@ export default function Vocabulary() {
   }
 
   function submitReview(input: { id: string; rating: ReviewRating }) {
-    reviewMutation.mutate(input, { onSuccess: () => setIsRevealed(false) })
+    reviewMutation.mutate(input, { onSuccess: () => setRevealedCardId(null) })
   }
 
   function createManualCard(event: FormEvent<HTMLFormElement>) {
@@ -114,7 +116,7 @@ export default function Vocabulary() {
       onSuccess: ({ cards: generatedCards, duplicatesSkipped }) => {
         setActionNotice(
           generatedCards.length > 0
-            ? `${generatedCards.length} cards generated${duplicatesSkipped ? `; ${duplicatesSkipped} duplicates skipped` : ''}.`
+            ? `${generatedCards.length} ${generatedCards.length === 1 ? 'card' : 'cards'} generated${duplicatesSkipped ? `; ${duplicatesSkipped} duplicates skipped` : ''}.`
             : 'No new cards were added because those terms already exist.',
         )
       },
@@ -191,7 +193,7 @@ export default function Vocabulary() {
               isRevealed={isRevealed}
               isReviewing={reviewMutation.isPending}
               onRate={review}
-              onReveal={() => setIsRevealed(true)}
+              onReveal={() => setRevealedCardId(currentCard.id)}
               totalCards={cards.length}
             />
           ) : !dueQuery.isError ? (
@@ -215,7 +217,7 @@ export default function Vocabulary() {
               decks={decks}
               onSelect={(deckId) => {
                 setSelectedDeckId(deckId)
-                setIsRevealed(false)
+                setRevealedCardId(null)
               }}
               remainingByDeck={remainingByDeck}
             />

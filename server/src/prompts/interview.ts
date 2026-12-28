@@ -15,7 +15,7 @@ export function interviewSystemPrompt(context: LearnerContext) {
 
 ${examGuidance} Keep the Situation/Task, Action, and Result interview rubric. Tailor coaching priorities and role examples to the learner's goals, current level (${context.currentLevel}), target level (${context.targetLevel}), software area, and interests. Preserve the exact JSON output format for every exam.
 
-Return one evaluation for each input answer, in the same order. Return a JSON object with answers, summary, estimatedCEFR, strengths, suggestions, and disclaimer. Each answer has situationTaskMet, actionMet, resultMet, comments, improvedResponse, and languageErrors. Set disclaimer exactly to "Estimated score, not an official result."`,
+Return one evaluation for each input answer, in the same order. Return a JSON object with answers, summary, estimatedCEFR, strengths, suggestions, and disclaimer. Each answer has index (its position in the input, starting at 0), situationTaskMet, actionMet, resultMet, comments (an array of 1 to 4 strings), improvedResponse, and languageErrors (objects with category, original, corrected, and explanation; use an empty array when there are no clear errors). Do not add other fields. Set disclaimer exactly to "Estimated score, not an official result."`,
     context,
   )
 }

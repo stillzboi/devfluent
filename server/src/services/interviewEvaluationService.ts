@@ -106,7 +106,7 @@ export async function evaluateInterview(
     disclaimer: evaluation.disclaimer,
   }
 
-  return saveEvaluationAtomically({
+  const saved = await saveEvaluationAtomically({
     userId,
     idempotencyKey,
     type: 'interview',
@@ -122,4 +122,7 @@ export async function evaluateInterview(
     errorCode: 'INTERVIEW_SAVE_FAILED',
     errorMessage: 'Unable to save the interview evaluation.',
   })
+
+  // Without saved transcripts the stored row has no text, but the learner still sees it once.
+  return learnerContext.saveTranscripts ? saved : { ...saved, ...result }
 }
