@@ -62,7 +62,7 @@ export async function evaluateWriting(
   })
   const wordCount = countWords(input.response)
 
-  return saveEvaluationAtomically({
+  const saved = await saveEvaluationAtomically({
     userId,
     idempotencyKey,
     type: 'writing',
@@ -87,4 +87,9 @@ export async function evaluateWriting(
     errorCode: 'WRITING_SAVE_FAILED',
     errorMessage: 'Unable to save the writing evaluation.',
   })
+
+  // Without saved transcripts the stored row has no text, but the learner still sees it once.
+  return learnerContext.saveTranscripts
+    ? saved
+    : { ...saved, suggestions: evaluation.suggestions, wordCount }
 }

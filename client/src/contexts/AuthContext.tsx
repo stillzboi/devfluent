@@ -2,14 +2,18 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type PropsWithChildren,
 } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
+import { useQueryClient } from '@tanstack/react-query'
 import { AuthContext } from './auth-context'
 import { supabase } from '../lib/supabase'
 
 export function AuthProvider({ children }: PropsWithChildren) {
+  const queryClient = useQueryClient()
+  const lastUserId = useRef<string | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
@@ -24,6 +28,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
       receivedAuthEvent = true
       if (!active) return
+      const nextUserId = nextSession?.user.id ?? null
+      // Cached answers belong to one account: never show them to the next one.
+      if (lastUserId.current && lastUserId.current !== nextUserId) queryClient.clear()
+      lastUserId.current = nextUserId
       setSession(nextSession)
       setUser(nextSession?.user ?? null)
       setError(null)
@@ -53,7 +61,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       active = false
       subscription.unsubscribe()
     }
-  }, [])
+  }, [queryClient])
 
   const signOut = useCallback(async () => {
     const { error: signOutError } = await supabase.auth.signOut()

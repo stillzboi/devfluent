@@ -50,6 +50,11 @@ export default function Onboarding() {
       if ((draft.goals.includes('toefl') || draft.goals.includes('ielts')) && draft.examTarget === 'none') {
         return 'Choose TOEFL or IELTS as your exam target.'
       }
+      const maximumScore = draft.examTarget === 'ielts' ? 9 : 120
+      if (draft.examTargetScore !== null
+        && !(draft.examTargetScore >= 0 && draft.examTargetScore <= maximumScore)) {
+        return `${draft.examTarget.toUpperCase()} scores go from 0 to ${maximumScore}.`
+      }
     }
     if (activeStep === 1 && !draft.currentLevel) {
       return 'Choose your current level or take the placement test before continuing.'
@@ -61,6 +66,7 @@ export default function Onboarding() {
       if (!Number.isInteger(draft.dailyGoalMinutes) || draft.dailyGoalMinutes < 5) {
         return 'Choose at least 5 study minutes per day.'
       }
+      if (draft.dailyGoalMinutes > 1440) return 'A day has 1440 minutes. Choose a smaller goal.'
       if (draft.studyDays.length === 0) return 'Choose at least one study day.'
     }
     return ''

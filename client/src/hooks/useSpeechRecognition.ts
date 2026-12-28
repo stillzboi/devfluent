@@ -80,18 +80,11 @@ export function useSpeechRecognition(
   const [isSupported] = useState(() => Boolean(getSpeechRecognitionConstructor()))
 
   const stop = useCallback(() => {
-    const interim = interimTranscriptRef.current
-    if (interim) {
-      const final = [finalTranscriptRef.current, interim].filter(Boolean).join(' ')
-      finalTranscriptRef.current = final
-      interimTranscriptRef.current = ''
-      setFinalTranscript(final)
-      setInterimTranscript('')
-      onTranscript?.(final)
-    }
+    // The browser still sends the final text (or just ends, and onend keeps the
+    // preview). Promoting the preview here would write the sentence twice.
     recognitionRef.current?.stop()
     setIsListening(false)
-  }, [onTranscript])
+  }, [])
 
   const reset = useCallback(() => {
     recognitionRef.current?.abort()
@@ -124,8 +117,14 @@ export function useSpeechRecognition(
     interimTranscriptRef.current = ''
     setError(null)
 
-    recognition.onstart = () => setIsListening(true)
+    // A recording that was replaced can still emit events; they are not ours.
+    const isCurrent = () => recognitionRef.current === recognition
+
+    recognition.onstart = () => {
+      if (isCurrent()) setIsListening(true)
+    }
     recognition.onresult = (event) => {
+      if (!isCurrent()) return
       let interim = ''
       let final = ''
 
@@ -154,6 +153,7 @@ export function useSpeechRecognition(
       )
     }
     recognition.onerror = (event) => {
+      if (!isCurrent()) return
       const interim = interimTranscriptRef.current
       if (interim) {
         const final = [finalTranscriptRef.current, interim].filter(Boolean).join(' ')
@@ -167,7 +167,8 @@ export function useSpeechRecognition(
       setIsListening(false)
     }
     recognition.onend = () => {
-      if (recognitionRef.current === recognition && interimTranscriptRef.current) {
+      if (!isCurrent()) return
+      if (interimTranscriptRef.current) {
         const final = [finalTranscriptRef.current, interimTranscriptRef.current]
           .filter(Boolean)
           .join(' ')
@@ -179,7 +180,7 @@ export function useSpeechRecognition(
       setIsListening(false)
       interimTranscriptRef.current = ''
       setInterimTranscript('')
-      if (recognitionRef.current === recognition) recognitionRef.current = null
+      recognitionRef.current = null
     }
 
     try {

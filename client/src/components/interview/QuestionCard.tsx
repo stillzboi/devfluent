@@ -75,6 +75,7 @@ export function QuestionCard({
           aria-live="polite"
           className="min-h-24 w-full flex-1 resize-y border-0 bg-transparent p-0 font-body text-body-md leading-relaxed text-light-on-surface placeholder:text-light-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
           id="interview-answer"
+          maxLength={2500}
           onChange={(event) => onAnswerChange(event.currentTarget.value)}
           placeholder={
             isSupported

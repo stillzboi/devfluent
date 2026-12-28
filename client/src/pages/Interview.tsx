@@ -39,11 +39,6 @@ const initialProgress: InterviewProgress = {
 const ACTION_VERBS =
   'analy[sz]ed|built|created|designed|developed|deployed|fixed|implemented|improved|investigated|led|migrated|optimized|reduced|resolved|tested|updated'
 
-function getRoundQuestions(track: InterviewTrack) {
-  const questions = interviewQuestions[track]
-  return [...questions.slice(1), questions[0]]
-}
-
 function itemStatus(isPresent: boolean, isFinalized: boolean): StarItemStatus {
   if (isPresent) return 'completed'
   return isFinalized ? 'missing' : 'pending'
@@ -113,10 +108,10 @@ export default function Interview() {
     && evaluationMutation.variables?.track === activeTrack
     ? evaluationMutation.error.message
     : null
-  const roundQuestions = getRoundQuestions(activeTrack)
+  const roundQuestions = interviewQuestions[activeTrack]
   const isSummary = activeProgress.step >= roundQuestions.length
   const question = isSummary ? null : roundQuestions[activeProgress.step]
-  const questionNumber = isSummary ? roundQuestions.length : (activeProgress.step + 1) % 5 + 1
+  const questionNumber = isSummary ? roundQuestions.length : activeProgress.step + 1
   const answer = question ? activeProgress.answers[question.id] ?? '' : ''
   const questionId = question?.id
   const { remainingSeconds, isExpired, isLowTime, reset } = useCountdown(
@@ -280,9 +275,8 @@ export default function Interview() {
   }
 
   function buildInterviewAnswers(track: InterviewTrack): InterviewAnswer[] {
-    return getRoundQuestions(track).map((roundQuestion) => ({
-      questionNumber:
-        interviewQuestions[track].findIndex(({ id }) => id === roundQuestion.id) + 1,
+    return interviewQuestions[track].map((roundQuestion, index) => ({
+      questionNumber: index + 1,
       questionId: roundQuestion.id,
       question: roundQuestion.prompt,
       answer: progress[track].answers[roundQuestion.id] ?? '',
