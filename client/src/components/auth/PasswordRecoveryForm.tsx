@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { authService } from '../../services/auth'
 import AuthLayout from '../layout/AuthLayout'
@@ -7,14 +8,17 @@ import { Button, Card, Input } from '../ui'
 export function PasswordRecoveryForm() {
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [formError, setFormError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError('')
+    setPasswordError('')
+    setFormError('')
     if (password.length < 8) {
-      setError('Password must be at least 8 characters.')
+      flushSync(() => setPasswordError('Password must be at least 8 characters.'))
+      document.getElementById('new-password')?.focus()
       return
     }
 
@@ -23,7 +27,7 @@ export function PasswordRecoveryForm() {
       await authService.updatePassword(password)
       navigate('/path', { replace: true })
     } catch (updateError) {
-      setError(
+      setFormError(
         updateError instanceof Error
           ? updateError.message
           : 'Unable to update your password. Request a new reset link.',
@@ -42,25 +46,31 @@ export function PasswordRecoveryForm() {
             Enter a new password for your account.
           </p>
         </div>
-        <form className="flex flex-col gap-gutter-md" onSubmit={submit}>
-          <label className="flex flex-col gap-gutter-xs font-label text-label-md text-light-on-surface" htmlFor="new-password">
-            New password
+        <form className="flex flex-col gap-gutter-md" noValidate onSubmit={submit}>
+          <div className="flex flex-col gap-gutter-xs">
+            <label className="font-label text-label-md text-light-on-surface" htmlFor="new-password">
+              New password
+            </label>
             <Input
               autoComplete="new-password"
               disabled={isLoading}
+              error={passwordError}
               id="new-password"
               minLength={8}
-              onChange={(event) => setPassword(event.currentTarget.value)}
+              onChange={(event) => {
+                setPassword(event.currentTarget.value)
+                setPasswordError('')
+              }}
               required
               type="password"
               value={password}
             />
-          </label>
+          </div>
           <Button disabled={isLoading} type="submit">
             {isLoading ? 'Please wait…' : 'Update password'}
           </Button>
         </form>
-        {error && <p className="font-body text-body-sm text-light-error" role="alert">{error}</p>}
+        {formError && <p className="font-body text-body-sm text-light-error" role="alert">{formError}</p>}
       </Card>
     </AuthLayout>
   )

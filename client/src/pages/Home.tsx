@@ -1,4 +1,4 @@
-import { NavLink, type NavLinkRenderProps } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 const sections = [
   {
@@ -53,36 +53,31 @@ const sections = [
 
 export default function Home() {
   return (
-    <div>
-      <section className="mb-8">
-        <p className="mb-2 text-sm font-semibold text-violet-700">YOUR B1 TO B2 LEARNING PATH</p>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-gutter-lg px-gutter-md py-gutter-lg sm:px-page-margin sm:py-gutter-xl">
+      <section className="flex flex-col gap-gutter-xs">
+        <p className="font-mono text-label-sm uppercase tracking-wider text-light-secondary">Your B1 to B2 learning path</p>
+        <h1 className="font-headline text-display-lg-mobile text-light-on-surface md:text-headline-lg">
           Small steps. Stronger English.
         </h1>
-        <p className="mt-3 max-w-2xl leading-7 text-slate-600">
+        <p className="max-w-2xl font-body text-body-md text-light-on-surface-variant">
           Choose a section to build your English skills and keep moving toward B2.
         </p>
       </section>
 
-      <section aria-label="Learning sections" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section aria-label="Learning sections" className="grid gap-gutter-md sm:grid-cols-2 xl:grid-cols-3">
         {sections.map(({ title, description, to, label }) => (
-          <NavLink
-            end
+          <Link
             key={to}
             to={to}
-            className={({ isActive }: NavLinkRenderProps) =>
-              `group rounded-2xl border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md ${
-                isActive ? 'border-violet-300 ring-2 ring-violet-100' : 'border-slate-200'
-              }`
-            }
+            className="group flex flex-col gap-gutter-sm rounded-default border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg transition-colors duration-state-change hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
           >
-            <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-            <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">{description}</p>
-            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-violet-700">
+            <h2 className="font-title text-title-md text-light-on-surface">{title}</h2>
+            <p className="font-body text-body-md text-light-on-surface-variant">{description}</p>
+            <span className="mt-auto inline-flex items-center gap-2 pt-gutter-sm font-label text-label-lg text-light-primary">
               {label}
               <span aria-hidden="true" className="transition group-hover:translate-x-1">→</span>
             </span>
-          </NavLink>
+          </Link>
         ))}
       </section>
     </div>

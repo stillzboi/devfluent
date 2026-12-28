@@ -69,6 +69,7 @@ function getUnitAlignmentScore(unit: Unit, settings: LearnerSettings): number {
 export function getRecommendedUnitIds(units: Unit[], settings: LearnerSettings): Set<string> {
   return new Set(
     units
+      .filter(({ status }) => status !== 'Próximo' && status !== 'Completado')
       .map((unit) => ({ id: unit.id, number: unit.number, score: getUnitAlignmentScore(unit, settings) }))
       .filter(({ score }) => score > 0)
       .sort((first, second) => second.score - first.score || first.number - second.number)

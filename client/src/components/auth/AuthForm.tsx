@@ -5,7 +5,7 @@ import type {
   AuthFormValues,
   AuthMode,
 } from '../../hooks/useAuthForm'
-import { Button, Input } from '../ui'
+import { Button, Icon, Input } from '../ui'
 
 interface AuthFormProps {
   mode: AuthMode
@@ -83,7 +83,7 @@ export function AuthForm({
           </label>
           {!isRegister && (
             <button
-              className="rounded-sm font-mono text-label-sm text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              className="rounded-sm font-mono text-label-sm text-light-primary pointer-coarse:-my-2 pointer-coarse:min-h-11 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
               disabled={isLoading}
               onClick={onForgotPassword}
               type="button"
@@ -108,15 +108,13 @@ export function AuthForm({
           <Button
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             aria-pressed={showPassword}
-            className="absolute right-1 top-1.5 z-10"
+            className="absolute right-1 top-1.5 z-10 pointer-coarse:right-0 pointer-coarse:top-0"
             disabled={isLoading}
             onClick={onTogglePassword}
             size="icon"
             variant="ghost"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-              {showPassword ? 'visibility_off' : 'visibility'}
-            </span>
+            <Icon name={showPassword ? 'visibility_off' : 'visibility'} />
           </Button>
         </div>
       </div>

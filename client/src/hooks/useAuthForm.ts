@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import {
   authService,
@@ -17,6 +18,13 @@ export interface AuthFormValues {
 }
 
 export type AuthFieldErrors = Partial<Record<AuthField, string>>
+
+const fieldIds: Record<AuthField, string> = {
+  displayName: 'display-name',
+  email: 'email',
+  password: 'password',
+}
+const fieldOrder: AuthField[] = ['displayName', 'email', 'password']
 
 const initialValues: AuthFormValues = {
   displayName: '',
@@ -46,6 +54,7 @@ export function useAuthForm() {
 
   function changeMode(nextMode: AuthMode) {
     setMode(nextMode)
+    setShowPassword(false)
     setFieldErrors({})
     setFormError('')
     setStatusMessage('')
@@ -56,6 +65,13 @@ export function useAuthForm() {
     setFieldErrors((currentErrors) => ({ ...currentErrors, [field]: undefined }))
     setFormError('')
     setStatusMessage('')
+  }
+
+  function showFieldErrors(errors: AuthFieldErrors) {
+    // Render the messages first so the focused field is already described by its error.
+    flushSync(() => setFieldErrors(errors))
+    const firstInvalidField = fieldOrder.find((field) => errors[field])
+    if (firstInvalidField) document.getElementById(fieldIds[firstInvalidField])?.focus()
   }
 
   function validate(): AuthFieldErrors {
@@ -75,8 +91,11 @@ export function useAuthForm() {
     setStatusMessage('')
     setFormError('')
     const errors = validate()
-    setFieldErrors(errors)
-    if (Object.keys(errors).length > 0) return
+    if (Object.keys(errors).length > 0) {
+      showFieldErrors(errors)
+      return
+    }
+    setFieldErrors({})
 
     setIsLoading(true)
     try {
@@ -130,7 +149,7 @@ export function useAuthForm() {
     setFormError('')
     const emailError = getEmailError(values.email)
     if (emailError) {
-      setFieldErrors({ email: emailError })
+      showFieldErrors({ email: emailError })
       return
     }
 

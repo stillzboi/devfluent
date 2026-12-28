@@ -1,4 +1,4 @@
-import { Button } from '../ui'
+import { Button, Icon } from '../ui'
 
 interface RecordControlsProps {
   isListening: boolean
@@ -27,9 +27,7 @@ export function RecordControls({
         disabled={(!isSupported && !isListening) || !isSettingsReady}
         onClick={onRecordToggle}
       >
-        <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-          {isListening ? 'stop' : 'mic'}
-        </span>
+        <Icon name={isListening ? 'stop' : 'mic'} />
         {isListening ? 'Stop' : 'Record Answer'}
       </Button>
 

@@ -103,4 +103,4 @@ In the Supabase Dashboard, open **SQL Editor** for your project and run `supabas
 ## Checks
 
 - `npm run typecheck`
-- `npm run build`
+- `npm run build` (the client build fails if `VITE_API_URL`, `VITE_SUPABASE_URL`, or `VITE_SUPABASE_ANON_KEY` is missing)

@@ -1,4 +1,4 @@
-import { Card } from '../ui'
+import { Card, Icon } from '../ui'
 import type { StarAssessment, StarItemStatus } from '../../types/interview'
 
 interface StarGuideProps {
@@ -83,22 +83,22 @@ export function StarGuide({ assessment, isFinalized }: StarGuideProps) {
                   {advice}
                 </span>
               </div>
-              <span
-                aria-hidden="true"
-                className={`material-symbols-outlined shrink-0 text-body-lg ${
+              <Icon
+                className={
                   isMissing
                     ? 'text-light-error'
                     : isComplete
                       ? 'text-light-primary'
                       : 'text-light-on-surface-variant'
-                }`}
-              >
-                {isMissing
-                  ? 'error'
-                  : isComplete
-                    ? 'check_circle'
-                    : 'radio_button_unchecked'}
-              </span>
+                }
+                name={
+                  isMissing
+                    ? 'error'
+                    : isComplete
+                      ? 'check_circle'
+                      : 'radio_button_unchecked'
+                }
+              />
             </li>
           )
         })}

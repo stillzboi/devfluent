@@ -1,4 +1,4 @@
-import { Badge, Card } from '../ui'
+import { Badge, Card, Icon } from '../ui'
 import type { Unit, UnitStatus } from '../../types/path'
 import { ActivityItem } from './ActivityItem'
 
@@ -17,6 +17,14 @@ const statusVariants: Record<UnitStatus, 'neutral' | 'success' | 'warning'> = {
   Disponible: 'neutral',
   Próximo: 'neutral',
   Meta: 'neutral',
+}
+
+const statusLabels: Record<UnitStatus, string> = {
+  Completado: 'Completed',
+  'En curso': 'In progress',
+  Disponible: 'Available',
+  Próximo: 'Locked',
+  Meta: 'Goal',
 }
 
 export function UnitCard({
@@ -40,9 +48,10 @@ export function UnitCard({
 
   return (
     <Card
-      className={`overflow-hidden p-0 ${
+      className={`overflow-hidden ${
         unit.status === 'En curso' ? 'border-light-primary' : ''
       } ${isUpcoming ? 'opacity-60' : ''}`}
+      padding="none"
       role="article"
     >
       <h2 className="m-0">
@@ -64,10 +73,10 @@ export function UnitCard({
                     : 'text-light-on-surface-variant'
                 }`}
               >
-                UNIDAD {String(unit.number).padStart(2, '0')} · {unit.level}
+                UNIT {String(unit.number).padStart(2, '0')} · {unit.level}
               </span>
               <Badge variant={statusVariants[unit.status]}>
-                {unit.status} · {completedActivities}/{unit.activities.length}
+                {statusLabels[unit.status]} · {completedActivities}/{unit.activities.length}
               </Badge>
               {isRecommended && <Badge variant="success">Recommended for you</Badge>}
             </span>
@@ -76,14 +85,12 @@ export function UnitCard({
               {unit.description}
             </span>
           </span>
-          <span
-            aria-hidden="true"
-            className={`material-symbols-outlined shrink-0 text-light-on-surface-variant transition-transform duration-surface-enter ${
+          <Icon
+            className={`text-light-on-surface-variant transition-transform duration-surface-enter ${
               isExpanded ? 'rotate-180' : ''
             }`}
-          >
-            expand_more
-          </span>
+            name="expand_more"
+          />
         </button>
       </h2>
 

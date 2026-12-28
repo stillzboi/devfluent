@@ -2,14 +2,19 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type PropsWithChildren,
 } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
+import { useQueryClient } from '@tanstack/react-query'
 import { AuthContext } from './auth-context'
-import { supabase } from '../lib/supabase'
+import { openedFromRecoveryLink, supabase } from '../lib/supabase'
+import { clearWritingDrafts } from '../lib/writingDrafts'
 
 export function AuthProvider({ children }: PropsWithChildren) {
+  const queryClient = useQueryClient()
+  const lastUserId = useRef<string | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
@@ -24,10 +29,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
       receivedAuthEvent = true
       if (!active) return
+      const nextUserId = nextSession?.user.id ?? null
+      // Cached answers belong to one account: never show them to the next one.
+      if (lastUserId.current && lastUserId.current !== nextUserId) queryClient.clear()
+      lastUserId.current = nextUserId
       setSession(nextSession)
       setUser(nextSession?.user ?? null)
       setError(null)
-      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true)
+      // Supabase can report the session before PASSWORD_RECOVERY, and /login would redirect.
+      const isRecoverySession =
+        event === 'INITIAL_SESSION' && openedFromRecoveryLink && nextSession !== null
+      if (event === 'PASSWORD_RECOVERY' || isRecoverySession) setIsPasswordRecovery(true)
       if (event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
         setIsPasswordRecovery(false)
       }
@@ -39,6 +51,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       if (sessionError) throw sessionError
       setSession(data.session)
       setUser(data.session?.user ?? null)
+      if (openedFromRecoveryLink && data.session) setIsPasswordRecovery(true)
       setLoading(false)
     }).catch(() => {
       if (!active || receivedAuthEvent) return
@@ -53,12 +66,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
       active = false
       subscription.unsubscribe()
     }
-  }, [])
+  }, [queryClient])
 
+  const userId = user?.id
   const signOut = useCallback(async () => {
-    const { error: signOutError } = await supabase.auth.signOut()
+    // The default scope would also end the sessions on the user's other devices.
+    const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' })
     if (signOutError) throw signOutError
-  }, [])
+    if (userId) clearWritingDrafts(userId)
+  }, [userId])
 
   const value = useMemo(
     () => ({ user, session, loading, error, isPasswordRecovery, signOut }),

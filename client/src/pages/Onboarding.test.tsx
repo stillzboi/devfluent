@@ -84,4 +84,35 @@ describe('Onboarding', () => {
       }))
     })
   })
+
+  it('explains an impossible exam score before leaving the first step', async () => {
+    const user = userEvent.setup()
+    renderOnboarding()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Prepare for IELTS' }))
+    await user.type(screen.getByRole('spinbutton', { name: 'Target score (optional)' }), '65')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    expect(screen.getByText('Enter an IELTS score from 0 to 9, in steps of 0.5.')).toBeInTheDocument()
+    expect(screen.getByText('Check your target score to continue.')).toBeInTheDocument()
+    expect(screen.getByText('Step 1 of 5: Goals')).toBeInTheDocument()
+  })
+
+  it('explains an impossible number of minutes per day', async () => {
+    const user = userEvent.setup()
+    renderOnboarding()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Get a remote job' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('radio', { name: /B1\. I can handle everyday conversations/ }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Software area' }), 'frontend')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    const minutes = screen.getByRole('spinbutton', { name: 'Minutes per day' })
+    await user.clear(minutes)
+    await user.type(minutes, '2000')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('A day has 1440 minutes.')
+  })
 })

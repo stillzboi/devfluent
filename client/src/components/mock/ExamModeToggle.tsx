@@ -34,7 +34,7 @@ export function ExamModeToggle({ mode, onChange }: ExamModeToggleProps) {
         return (
           <button
             aria-selected={isSelected}
-            className={`rounded-sm px-3 py-1.5 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+            className={`rounded-sm px-3 py-1.5 pointer-coarse:min-h-11 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
               isSelected
                 ? 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface'
                 : 'text-light-on-surface-variant hover:text-light-on-surface'

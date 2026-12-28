@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Button } from '../ui'
+import { Button, Icon } from '../ui'
 
 interface FocusLayoutProps {
   title: string
@@ -43,10 +43,8 @@ export default function FocusLayout({
               size="sm"
               variant="secondary"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-                arrow_back
-              </span>
-              {exitLabel}
+              <Icon name="arrow_back" />
+              <span className="max-[379px]:sr-only">{exitLabel}</span>
             </Button>
             <h1 className="hidden truncate font-title text-title-md text-light-on-surface sm:block">
               {title}
@@ -64,9 +62,7 @@ export default function FocusLayout({
               }`}
               role="timer"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-                timer
-              </span>
+              <Icon name="timer" />
               <span aria-live="off" className="font-mono text-label-md">
                 {timerLabel}
               </span>

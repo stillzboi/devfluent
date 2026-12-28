@@ -14,6 +14,8 @@ import type { SessionNote } from '../components/chat/types'
 const noConversations: Conversation[] = []
 const noMessages: ConversationMessage[] = []
 
+type SessionMessage = ConversationMessage & { conversationId: string }
+
 function RetryMessage({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div
@@ -29,6 +31,7 @@ function RetryMessage({ message, onRetry }: { message: string; onRetry: () => vo
 export default function Chat() {
   const [conversationSelection, setConversationSelection] = useState<string | null | undefined>(undefined)
   const [draft, setDraft] = useState('')
+  const [sessionMessages, setSessionMessages] = useState<SessionMessage[]>([])
   const conversationsQuery = useConversations()
   const conversations = conversationsQuery.data ?? noConversations
   const selectedConversationId = conversationSelection === undefined
@@ -37,7 +40,14 @@ export default function Chat() {
   const messagesQuery = useConversationMessages(selectedConversationId)
   const sendMutation = useSendTutorMessage()
 
-  const messages = messagesQuery.data ?? noMessages
+  const savedMessages = messagesQuery.data ?? noMessages
+  // With transcripts off the server stores no messages, so this visit keeps them.
+  const messages = useMemo(() => [
+    ...savedMessages,
+    ...sessionMessages.filter((message) => message.conversationId === selectedConversationId
+      && !savedMessages.some(({ role, content }) =>
+        role === message.role && content === message.content)),
+  ], [savedMessages, selectedConversationId, sessionMessages])
   const correctionNotes = useMemo<SessionNote[]>(() => messages.flatMap((message) =>
     message.corrections.map((correction, index) => {
       const category: SessionNote['category'] =
@@ -62,7 +72,20 @@ export default function Chat() {
   function send(input: ChatRequest) {
     sendMutation.mutate(input, {
       onSuccess: (result) => {
-        setConversationSelection(result.conversationId)
+        const { conversationId } = result
+        const base = { conversationId, created_at: new Date().toISOString() }
+        setSessionMessages((current) => [
+          ...current,
+          {
+            ...base, id: `session-${current.length}`, role: 'user',
+            content: input.message, corrections: [],
+          },
+          {
+            ...base, id: `session-${current.length + 1}`, role: 'assistant',
+            content: result.reply, corrections: result.corrections,
+          },
+        ])
+        setConversationSelection(conversationId)
         setDraft('')
       },
     })
@@ -110,7 +133,7 @@ export default function Chat() {
           ) : null}
           {!conversationsQuery.isLoading && !conversationsQuery.isError && conversations.length > 0 && (
             <select
-              className="min-h-10 max-w-64 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 font-body text-body-sm text-light-on-surface"
+              className="min-h-10 pointer-coarse:min-h-11 max-w-64 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 font-body text-body-sm text-light-on-surface"
               id="conversation-select"
               onChange={(event) => {
                 setConversationSelection(event.target.value || null)

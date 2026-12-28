@@ -1,6 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from 'express'
 import { z } from 'zod'
-import { aiRateLimit } from '../middleware/aiRateLimit.js'
+import { suggestionsRateLimit } from '../middleware/aiRateLimit.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import {
   acceptProfileSuggestion,
@@ -40,7 +40,7 @@ function handleServiceError(
 
 suggestionsRouter.use(requireAuth)
 
-suggestionsRouter.get('/', aiRateLimit, async (request, response, next) => {
+suggestionsRouter.get('/', suggestionsRateLimit, async (request, response, next) => {
   const userId = getUserId(request, response)
   if (!userId) return
 

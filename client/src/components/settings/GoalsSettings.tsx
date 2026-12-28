@@ -1,3 +1,4 @@
+import { getExamScoreError } from '../../lib/examScore'
 import type { LearningGoal, OnboardingLevel } from '../../types/onboarding'
 import type { LearnerSettings } from '../../types/preferences'
 import { SettingsField, SettingsSelect, settingsInputClass } from './SettingsControls'
@@ -20,6 +21,8 @@ const goalOptions: Array<{ value: LearningGoal; label: string }> = [
 export function GoalsSettings({ settings, onChange }: GoalsSettingsProps) {
   const { preferences } = settings
   const hasExamGoal = preferences.goals.includes('toefl') || preferences.goals.includes('ielts')
+
+  const scoreError = getExamScoreError(preferences.examTarget, preferences.examTargetScore)
 
   function updatePreferences(changes: Partial<typeof preferences>) {
     onChange({ preferences: { ...preferences, ...changes } })
@@ -79,9 +82,15 @@ export function GoalsSettings({ settings, onChange }: GoalsSettingsProps) {
             options={[{ value: 'toefl', label: 'TOEFL' }, { value: 'ielts', label: 'IELTS' }]}
             value={preferences.examTarget === 'none' ? 'toefl' : preferences.examTarget}
           />
-          <SettingsField label="Target score (optional)">
+          <div className="flex flex-col gap-1">
+            <label className="font-label text-label-md" htmlFor="settings-exam-score">
+              Target score (optional)
+            </label>
             <input
-              className={settingsInputClass}
+              aria-describedby={scoreError ? 'settings-exam-score-error' : undefined}
+              aria-invalid={Boolean(scoreError)}
+              className={`${settingsInputClass} aria-invalid:border-light-error`}
+              id="settings-exam-score"
               max={preferences.examTarget === 'ielts' ? 9 : 120}
               min={0}
               onChange={(event) => updatePreferences({
@@ -91,7 +100,12 @@ export function GoalsSettings({ settings, onChange }: GoalsSettingsProps) {
               type="number"
               value={preferences.examTargetScore ?? ''}
             />
-          </SettingsField>
+            {scoreError && (
+              <p className="text-body-sm text-light-error" id="settings-exam-score-error" role="alert">
+                {scoreError}
+              </p>
+            )}
+          </div>
           <SettingsField label="Exam date (optional)">
             <input
               className={settingsInputClass}

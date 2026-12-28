@@ -21,6 +21,8 @@ import type {
 import { useLearnerSettings } from '../hooks/useLearnerSettings'
 
 const QUESTION_SECONDS = 2 * 60
+// Same limit as the text box and the server.
+const MAX_ANSWER_LENGTH = 2500
 
 interface TrackProgress {
   step: number
@@ -38,11 +40,6 @@ const initialProgress: InterviewProgress = {
 
 const ACTION_VERBS =
   'analy[sz]ed|built|created|designed|developed|deployed|fixed|implemented|improved|investigated|led|migrated|optimized|reduced|resolved|tested|updated'
-
-function getRoundQuestions(track: InterviewTrack) {
-  const questions = interviewQuestions[track]
-  return [...questions.slice(1), questions[0]]
-}
 
 function itemStatus(isPresent: boolean, isFinalized: boolean): StarItemStatus {
   if (isPresent) return 'completed'
@@ -79,7 +76,11 @@ export default function Interview() {
   >({})
   const evaluationMutation = useEvaluateInterview()
   const [listenError, setListenError] = useState<string | null>(null)
-  const speechTargetRef = useRef<{ track: InterviewTrack; questionId: string } | null>(null)
+  const speechTargetRef = useRef<{
+    track: InterviewTrack
+    questionId: string
+    previousAnswer: string
+  } | null>(null)
   const saveRecognizedTranscript = useCallback((nextTranscript: string) => {
     const target = speechTargetRef.current
     if (!target || !nextTranscript.trim()) return
@@ -92,7 +93,9 @@ export default function Interview() {
           ...targetProgress,
           answers: {
             ...targetProgress.answers,
-            [target.questionId]: nextTranscript,
+            // Each recording starts empty: keep what was already typed or said.
+            [target.questionId]: [target.previousAnswer, nextTranscript].filter(Boolean).join(' ')
+              .slice(0, MAX_ANSWER_LENGTH),
           },
         },
       }
@@ -113,10 +116,10 @@ export default function Interview() {
     && evaluationMutation.variables?.track === activeTrack
     ? evaluationMutation.error.message
     : null
-  const roundQuestions = getRoundQuestions(activeTrack)
+  const roundQuestions = interviewQuestions[activeTrack]
   const isSummary = activeProgress.step >= roundQuestions.length
   const question = isSummary ? null : roundQuestions[activeProgress.step]
-  const questionNumber = isSummary ? roundQuestions.length : (activeProgress.step + 1) % 5 + 1
+  const questionNumber = isSummary ? roundQuestions.length : activeProgress.step + 1
   const answer = question ? activeProgress.answers[question.id] ?? '' : ''
   const questionId = question?.id
   const { remainingSeconds, isExpired, isLowTime, reset } = useCountdown(
@@ -220,7 +223,11 @@ export default function Interview() {
       return
     }
 
-    speechTargetRef.current = { track: activeTrack, questionId: question.id }
+    speechTargetRef.current = {
+      track: activeTrack,
+      questionId: question.id,
+      previousAnswer: answer.trim(),
+    }
     setProgress((current) => ({
       ...current,
       [activeTrack]: {
@@ -280,9 +287,8 @@ export default function Interview() {
   }
 
   function buildInterviewAnswers(track: InterviewTrack): InterviewAnswer[] {
-    return getRoundQuestions(track).map((roundQuestion) => ({
-      questionNumber:
-        interviewQuestions[track].findIndex(({ id }) => id === roundQuestion.id) + 1,
+    return interviewQuestions[track].map((roundQuestion, index) => ({
+      questionNumber: index + 1,
       questionId: roundQuestion.id,
       question: roundQuestion.prompt,
       answer: progress[track].answers[roundQuestion.id] ?? '',

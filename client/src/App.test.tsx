@@ -79,7 +79,7 @@ describe('focus page routes', () => {
   it.each([
     ['/mock/writing', 'Exit Mock'],
     ['/interview', 'Back'],
-  ])('%s renders FocusLayout without the Navbar', (path, exitLabel) => {
+  ])('%s renders FocusLayout without the Navbar', async (path, exitLabel) => {
     const queryClient = new QueryClient({
       defaultOptions: {
         mutations: { retry: false },
@@ -96,10 +96,9 @@ describe('focus page routes', () => {
       </QueryClientProvider>,
     )
 
+    expect(await screen.findByRole('button', { name: exitLabel })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Primary navigation' }))
       .not.toBeInTheDocument()
-
-    expect(screen.getByRole('button', { name: exitLabel })).toBeInTheDocument()
     expect(screen.getByRole('timer')).toBeInTheDocument()
   })
 })

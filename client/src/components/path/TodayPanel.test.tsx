@@ -36,7 +36,7 @@ describe('TodayPanel', () => {
 
     expect(screen.getByText('Daily target: 30 minutes')).toBeInTheDocument()
     expect(screen.getByText('Priority: Speaking → Writing')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Escuchar pronunciación de la frase modelo' }))
+    await user.click(screen.getByRole('button', { name: 'Listen to the model phrase' }))
 
     expect(speak).toHaveBeenCalledOnce()
     expect(speak.mock.calls[0]?.[0].lang).toBe('en-GB')

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { formatCount } from '../../lib/plural'
 import { Card } from '../ui'
 import type { SessionNote } from './types'
 
@@ -18,7 +19,7 @@ export function SessionNotes({ className = '', itemCount, notes }: SessionNotesP
         <header className="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
           <h2 className="font-headline text-headline-md text-light-on-surface">Session Notes</h2>
           <span className="font-mono text-label-sm tabular-nums text-light-on-surface-variant">
-            {itemCount} items
+            {formatCount(itemCount, 'item')}
           </span>
         </header>
 
@@ -53,7 +54,7 @@ export function SessionNotes({ className = '', itemCount, notes }: SessionNotesP
         {notes.length > 0 && (
           <footer className="border-t border-light-outline-variant pt-gutter-sm">
             <Link
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2.5 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"
+              className="inline-flex w-full pointer-coarse:min-h-11 items-center justify-center gap-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2.5 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"
               to="/exercises"
             >
               Practice these errors

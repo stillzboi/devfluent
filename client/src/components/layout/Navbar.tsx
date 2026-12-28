@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { Link, NavLink, useNavigate, type NavLinkRenderProps } from 'react-router-dom'
+import { Icon } from '../ui'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate, type NavLinkRenderProps } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useProgressSummary } from '../../hooks/useProgressSummary'
 
@@ -17,13 +18,13 @@ const navigation = [
 function getLinkClass(isActive: boolean, mobile = false) {
   if (isActive) {
     return mobile
-      ? 'shrink-0 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1 font-label text-label-md text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary'
-      : 'rounded-md bg-light-surface-container-high px-3 py-1.5 font-label text-label-md text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary'
+      ? 'inline-flex shrink-0 items-center pointer-coarse:min-h-11 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1 font-label text-label-md text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary'
+      : 'inline-flex items-center whitespace-nowrap pointer-coarse:min-h-11 rounded-md bg-light-surface-container-high px-3 py-1.5 font-label text-label-md text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary'
   }
 
   return mobile
-    ? 'shrink-0 rounded-sm px-2.5 py-1 font-label text-label-md text-light-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary'
-    : 'rounded-md px-3 py-1.5 font-label text-label-md text-light-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary'
+    ? 'inline-flex shrink-0 items-center pointer-coarse:min-h-11 rounded-sm px-2.5 py-1 font-label text-label-md text-light-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary'
+    : 'inline-flex items-center whitespace-nowrap pointer-coarse:min-h-11 rounded-md px-3 py-1.5 font-label text-label-md text-light-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary'
 }
 
 function renderLinkClass({ isActive }: NavLinkRenderProps, mobile = false) {
@@ -36,6 +37,37 @@ export default function Navbar() {
   const progressSummary = useProgressSummary()
   const [signOutError, setSignOutError] = useState('')
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  const mobileNavRef = useRef<HTMLElement>(null)
+  const userMenuRef = useRef<HTMLDivElement>(null)
+  const userMenuButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const nav = mobileNavRef.current
+    const activeLink = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!nav || !activeLink) return
+    nav.scrollLeft = activeLink.offsetLeft - (nav.clientWidth - activeLink.offsetWidth) / 2
+  }, [pathname])
+
+  useEffect(() => {
+    if (!isUserMenuOpen) return
+    function handlePointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !userMenuRef.current?.contains(event.target)) {
+        setIsUserMenuOpen(false)
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      setIsUserMenuOpen(false)
+      userMenuButtonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isUserMenuOpen])
 
   async function handleSignOut() {
     setSignOutError('')
@@ -61,7 +93,7 @@ export default function Navbar() {
         <div className="flex min-w-0 items-center gap-gutter-lg">
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-gutter-sm rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+            className="flex shrink-0 items-center gap-gutter-sm rounded-sm pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
           >
             <span className="flex size-7 items-center justify-center rounded-sm bg-light-primary font-mono text-label-md text-light-on-primary">
               df
@@ -71,7 +103,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-gutter-xs md:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-gutter-xs xl:flex">
             {navigation.map(({ label, to }) => (
               <NavLink
                 key={to}
@@ -86,12 +118,7 @@ export default function Navbar() {
 
         <div className="flex shrink-0 items-center gap-gutter-sm">
           <div className="hidden items-center gap-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container-low px-2.5 py-1 tabular-nums sm:flex">
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined text-body-lg text-light-secondary"
-            >
-              local_fire_department
-            </span>
+            <Icon className="text-light-secondary" name="local_fire_department" />
             <span
               aria-label={progressLabel}
               className="font-mono text-label-sm text-light-on-surface"
@@ -105,14 +132,15 @@ export default function Navbar() {
                   : `${progressSummary.data.dailyStreak}d · ${progressSummary.data.todayMinutes}/${progressSummary.data.dailyGoalMinutes}m`}
             </span>
           </div>
-          <span className="inline-flex items-center rounded-sm border border-light-outline-variant bg-light-surface-container-high px-2.5 py-1 font-mono text-label-sm text-light-on-surface">
+          <span className="hidden items-center rounded-sm border min-[380px]:inline-flex border-light-outline-variant bg-light-surface-container-high px-2.5 py-1 font-mono text-label-sm text-light-on-surface">
             B1 → B2
           </span>
-          <div className="relative">
+          <div className="relative" ref={userMenuRef}>
             <button
+              ref={userMenuButtonRef}
               aria-expanded={isUserMenuOpen}
               aria-haspopup="menu"
-              className="max-w-36 truncate rounded-md px-3 py-1.5 font-label text-label-md text-light-on-surface-variant transition-colors hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary sm:max-w-48"
+              className="max-w-36 truncate rounded-md pointer-coarse:min-h-11 px-3 py-1.5 font-label text-label-md text-light-on-surface-variant transition-colors hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary sm:max-w-48 xl:max-w-40"
               onClick={() => setIsUserMenuOpen((isOpen) => !isOpen)}
               type="button"
             >
@@ -125,7 +153,7 @@ export default function Navbar() {
                 role="menu"
               >
                 <Link
-                  className="rounded-sm px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+                  className="flex items-center rounded-sm px-3 py-2 pointer-coarse:min-h-11 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
                   onClick={() => setIsUserMenuOpen(false)}
                   role="menuitem"
                   to="/settings"
@@ -133,7 +161,7 @@ export default function Navbar() {
                   Settings
                 </Link>
                 <button
-                  className="rounded-sm px-3 py-2 text-left font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+                  className="rounded-sm px-3 py-2 pointer-coarse:min-h-11 text-left font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
                   onClick={() => void handleSignOut()}
                   role="menuitem"
                   type="button"
@@ -154,7 +182,8 @@ export default function Navbar() {
 
       <nav
         aria-label="Mobile navigation"
-        className="flex items-center gap-gutter-xs overflow-x-auto border-t border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm md:hidden"
+        ref={mobileNavRef}
+        className="flex items-center gap-gutter-xs overflow-x-auto border-t border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm xl:hidden"
       >
         {navigation.map(({ label, to }) => (
           <NavLink

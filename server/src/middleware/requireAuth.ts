@@ -1,3 +1,4 @@
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { NextFunction, Request, Response } from 'express'
 import { supabaseAdmin } from '../config/supabase.js'
 
@@ -16,6 +17,12 @@ export async function requireAuth(
 
   try {
     const { data, error } = await supabaseAdmin.auth.getUser(token)
+
+    // The client signs out on 401, so an outage must not look like an invalid token.
+    if (isAuthRetryableFetchError(error) || error?.status === 429) {
+      response.status(503).json({ error: 'Unable to verify your session. Please try again.' })
+      return
+    }
 
     if (error || !data.user) {
       response.status(401).json({ error: 'The access token is invalid or expired.' })

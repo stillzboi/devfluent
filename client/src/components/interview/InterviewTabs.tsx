@@ -42,7 +42,7 @@ export function InterviewTabs({ activeTrack, disabled = false, onChange }: Inter
           <button
             aria-controls="interview-round-panel"
             aria-selected={isSelected}
-            className={`rounded-sm px-3 py-1.5 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`rounded-sm px-3 py-1.5 pointer-coarse:min-h-11 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:cursor-not-allowed disabled:opacity-50 ${
               isSelected
                 ? 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface'
                 : 'text-light-on-surface-variant hover:text-light-on-surface'

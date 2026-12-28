@@ -21,7 +21,9 @@ export function Input({
       <input
         aria-describedby={describedBy || undefined}
         aria-invalid={error ? true : ariaInvalid}
-        className={`min-h-10 w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-light-surface-container-low disabled:opacity-60 ${className}`}
+        className={`min-h-10 w-full rounded-md border bg-light-surface-container-lowest px-3 py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-light-surface-container-low disabled:opacity-60 pointer-coarse:min-h-11 ${
+          error ? 'border-light-error' : 'border-light-outline-variant'
+        } ${className}`}
         {...props}
       />
       {error && (

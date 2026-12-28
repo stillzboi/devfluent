@@ -1,4 +1,5 @@
 import { Input } from '../ui'
+import { getExamScoreError } from '../../lib/examScore'
 import type { LearningGoal, OnboardingDraft } from '../../types/onboarding'
 
 interface GoalsStepProps {
@@ -69,7 +70,7 @@ export function GoalsStep({ draft, onChange }: GoalsStepProps) {
           <label className="flex flex-col gap-1 text-label-md">
             Which exam?
             <select
-              className="min-h-10 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              className="min-h-10 pointer-coarse:min-h-11 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
               onChange={(event) => {
                 if (event.target.value === 'toefl' || event.target.value === 'ielts') {
                   onChange({
@@ -85,9 +86,11 @@ export function GoalsStep({ draft, onChange }: GoalsStepProps) {
               <option value="ielts">IELTS</option>
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-label-md">
-            Target score (optional)
+          <div className="flex flex-col gap-1 text-label-md">
+            <label htmlFor="exam-target-score">Target score (optional)</label>
             <Input
+              error={getExamScoreError(draft.examTarget, draft.examTargetScore)}
+              id="exam-target-score"
               max={draft.examTarget === 'ielts' ? 9 : 120}
               min={0}
               onChange={(event) => onChange({
@@ -97,7 +100,7 @@ export function GoalsStep({ draft, onChange }: GoalsStepProps) {
               type="number"
               value={draft.examTargetScore ?? ''}
             />
-          </label>
+          </div>
           <label className="flex flex-col gap-1 text-label-md">
             Exam date (optional)
             <Input

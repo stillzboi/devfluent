@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Activity, Unit } from '../../types/path'
 import type { Accent, FocusSkill } from '../../types/onboarding'
-import { Badge, Button, Card } from '../ui'
+import { Badge, Button, Card, Icon } from '../ui'
 
 interface TodayPanelProps {
   activity: Activity
@@ -15,9 +15,9 @@ interface TodayPanelProps {
 }
 
 const activityTypeLabels = {
-  Vocabulario: 'Vocabulario',
+  Vocabulario: 'Vocabulary',
   Speaking: 'Speaking',
-  'Slack-Escritura': 'Slack / Escritura',
+  'Slack-Escritura': 'Slack / Writing',
 } as const
 
 const focusSkillLabels: Record<FocusSkill, string> = {
@@ -41,10 +41,10 @@ export function TodayPanel({
   const audioStatus = audioNotice.activityId === activity.id ? audioNotice.message : ''
   const isCompleted = activity.status === 'completed'
   const badgeLabel = isCompleted
-    ? `Completada · ${activity.durationMinutes} min`
+    ? `Completed · ${activity.durationMinutes} min`
     : activity.status === 'active'
-      ? `Hoy · ${activity.durationMinutes} min`
-      : `Disponible · ${activity.durationMinutes} min`
+      ? `Today · ${activity.durationMinutes} min`
+      : `Available · ${activity.durationMinutes} min`
 
   useEffect(() => {
     return () => window.speechSynthesis?.cancel()
@@ -57,7 +57,7 @@ export function TodayPanel({
   function playPhrase() {
     if (typeof window.speechSynthesis === 'undefined' ||
         typeof SpeechSynthesisUtterance === 'undefined') {
-      showAudioStatus('La reproducción de voz no está disponible en este navegador.')
+      showAudioStatus('Audio playback is not supported in this browser.')
       return
     }
 
@@ -70,18 +70,18 @@ export function TodayPanel({
       .find((availableVoice) => availableVoice.lang.toLowerCase().startsWith(locale.toLowerCase()))
     if (voice) utterance.voice = voice
 
-    utterance.onstart = () => showAudioStatus('Reproduciendo pronunciación en inglés…')
-    utterance.onend = () => showAudioStatus('Audio finalizado.')
+    utterance.onstart = () => showAudioStatus('Playing the English pronunciation…')
+    utterance.onend = () => showAudioStatus('Audio finished.')
     utterance.onerror = () =>
-      showAudioStatus('No se pudo reproducir el audio. Inténtalo de nuevo.')
+      showAudioStatus('Unable to play the audio. Try again.')
 
     try {
       window.speechSynthesis.speak(utterance)
     } catch (error) {
       showAudioStatus(
         error instanceof Error
-          ? `No se pudo reproducir el audio: ${error.message}`
-          : 'No se pudo reproducir el audio. Inténtalo de nuevo.',
+          ? `Unable to play the audio: ${error.message}`
+          : 'Unable to play the audio. Try again.',
       )
     }
   }
@@ -106,7 +106,7 @@ export function TodayPanel({
           {activity.title}
         </h2>
         <p className="font-body text-body-sm text-light-on-surface-variant">
-          Unidad {String(unit.number).padStart(2, '0')} · Nivel {unit.level}
+          Unit {String(unit.number).padStart(2, '0')} · Level {unit.level}
         </p>
       </header>
 
@@ -127,19 +127,17 @@ export function TodayPanel({
         <section className="flex flex-col gap-gutter-sm rounded-default border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
           <div className="flex items-center justify-between gap-gutter-sm">
             <h3 className="font-mono text-label-sm text-light-on-surface-variant">
-              Frase modelo en inglés
+              Model phrase
             </h3>
             <Button
-              aria-label="Escuchar pronunciación de la frase modelo"
-              className="size-8 shrink-0 rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-1.5 text-light-on-surface hover:bg-light-surface-container-high"
+              aria-label="Listen to the model phrase"
+              className="shrink-0 rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-1.5 text-light-on-surface hover:bg-light-surface-container-high"
               disabled={!accent}
               onClick={playPhrase}
               size="icon"
               variant="secondary"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-                volume_up
-              </span>
+              <Icon name="volume_up" />
             </Button>
           </div>
           <p className="font-mono text-mono-md leading-relaxed text-light-on-surface">
@@ -152,7 +150,7 @@ export function TodayPanel({
 
         <section className="flex flex-col gap-gutter-xs">
           <h3 className="font-label text-label-md text-light-on-surface">
-            Clave práctica
+            Key tip
           </h3>
           <p className="font-body text-body-sm text-pretty text-light-on-surface-variant">
             {activity.practiceKey}
@@ -162,16 +160,12 @@ export function TodayPanel({
 
       <footer className="flex flex-wrap justify-between gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
         <Button className="flex-1" onClick={() => onPractice(activity)}>
-          <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-            play_arrow
-          </span>
-          Practicar
+          <Icon name="play_arrow" />
+          Practice
         </Button>
         <Button disabled={isCompleted || isCompleting} onClick={onComplete} variant="secondary">
-          <span aria-hidden="true" className="material-symbols-outlined text-body-lg">
-            check
-          </span>
-          {isCompleting ? 'Guardando…' : 'Hecho'}
+          <Icon name="check" />
+          {isCompleting ? 'Saving…' : 'Done'}
         </Button>
       </footer>
     </Card>
