@@ -1,6 +1,55 @@
 # DevFluent
 
-A React learning app and API for a Spanish-speaking learner progressing from B1 to B2.
+An AI English tutor for Spanish-speaking developers who want to go from B1 to B2 and work in remote teams.
+
+**[Open the app](https://devfluent-seven.vercel.app)** · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Run it locally](#setup)
+
+> The API runs on a free plan. If it has been idle, the first request can take about a minute.
+
+![Study path with units, activities and today's session](docs/screenshots/study-path.png)
+
+## Features
+
+- **Tutor chat:** conversation in English with corrections and short explanations adapted to the learner's level.
+- **Study path:** units about standups, code reviews, incidents and interviews.
+- **Vocabulary:** flashcards with spaced repetition, written by hand or generated with AI.
+- **Exercises:** questions generated from the learner's own frequent errors.
+- **Speaking, writing and interview practice:** timed sessions with an estimated evaluation. Speech uses the browser's Web Speech API.
+- **Progress:** daily streak, study minutes, estimated score and frequent errors.
+- **Personal settings:** level, goals, tutor style, accent and transcript privacy.
+
+## Screenshots
+
+These screenshots use sample data.
+
+| Tutor chat | Progress |
+| --- | --- |
+| ![Tutor chat with corrections](docs/screenshots/tutor-chat.png) | ![Progress with streak and frequent errors](docs/screenshots/progress.png) |
+
+| Interview practice | Mobile |
+| --- | --- |
+| ![Interview question with the STAR guide](docs/screenshots/interview.png) | ![Study path, tutor chat and vocabulary on a phone](docs/screenshots/mobile.png) |
+
+## How it works
+
+```mermaid
+flowchart LR
+  Browser["React client (Vercel)"] -->|sign-in| Auth[Supabase Auth]
+  Browser -->|"REST + access token"| API["Express API (Render)"]
+  API -->|validates the token| Auth
+  API --> DB[(Supabase PostgreSQL)]
+  API -->|server-only key| AI[AI provider]
+```
+
+**Stack:** React, TypeScript, Vite, Tailwind CSS and TanStack Query · Node.js, Express and Zod · Supabase (PostgreSQL and Auth) · Vitest and Testing Library.
+
+Main technical decisions:
+
+- **AI keys stay on the server.** The browser never calls the AI provider, and AI routes have a limit per user.
+- **AI output is not trusted.** The API validates every response with Zod before saving or returning it.
+- **One learner's data stays private.** Row Level Security protects the tables, and the API takes the user from the verified token.
+- **Retries are safe.** Evaluations use an idempotency key, so a repeated request does not count twice.
+- **Several AI providers.** A small client supports seven providers through environment variables.
 
 ## Requirements
 
@@ -98,9 +147,13 @@ The study path endpoints are `GET /api/path` and `POST /api/path/activities/:id/
 
 ## Supabase database
 
-In the Supabase Dashboard, open **SQL Editor** for your project and run `supabase/migrations/001_init.sql` through `supabase/migrations/013_service_role_grants.sql` in order. If migrations `001`–`007` are already applied, run only `008_learning_personalization.sql` through `012_profile_suggestions.sql`; do not rerun the previous migrations. Run `supabase/seed.sql` to load the study-path units and activities, and `supabase/seed_placement.sql` to load placement-test questions. Both seed scripts are safe to run again.
+In the Supabase Dashboard, open **SQL Editor** for your project and run `supabase/migrations/001_init.sql` through `supabase/migrations/014_chat_activity_bogota.sql` in order. If migrations `001`–`007` are already applied, run only `008_learning_personalization.sql` through `014_chat_activity_bogota.sql`; do not rerun the previous migrations. Run `supabase/seed.sql` to load the study-path units and activities, and `supabase/seed_placement.sql` to load placement-test questions. Both seed scripts are safe to run again.
 
 ## Checks
 
+GitHub Actions runs these checks on every pull request and on `main`:
+
+- `npm run lint --workspaces`
 - `npm run typecheck`
+- `npm run test:run --workspaces`
 - `npm run build` (the client build fails if `VITE_API_URL`, `VITE_SUPABASE_URL`, or `VITE_SUPABASE_ANON_KEY` is missing)
