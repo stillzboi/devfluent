@@ -7,6 +7,7 @@ import { requireAuth } from '../middleware/requireAuth.js'
 import { chatWithTutor, toChatError } from '../services/chatService.js'
 import { activityRouter } from './activity.js'
 import { exercisesRouter } from './exercises.js'
+import { guestRouter } from './guest.js'
 import { interviewRouter } from './interview.js'
 import { onboardingRouter } from './onboarding.js'
 import { placementRouter } from './placement.js'
@@ -40,6 +41,7 @@ apiRouter.use('/speaking', speakingRouter)
 apiRouter.use('/writing', writingRouter)
 apiRouter.use('/interview', interviewRouter)
 apiRouter.use('/onboarding', onboardingRouter)
+apiRouter.use('/guest', guestRouter)
 apiRouter.use('/placement', placementRouter)
 apiRouter.use('/vocab', vocabRouter)
 apiRouter.use('/activity', activityRouter)

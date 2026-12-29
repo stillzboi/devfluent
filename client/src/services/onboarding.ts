@@ -11,6 +11,11 @@ export async function getOnboardingStatus(): Promise<OnboardingStatus> {
   return apiFetch<OnboardingStatus>('/api/onboarding/status')
 }
 
+/** Prepares the guest workspace the first time; later calls only confirm it is ready. */
+export function startGuestWorkspace(): Promise<OnboardingStatus> {
+  return apiFetch<OnboardingStatus>('/api/guest/start', { method: 'POST' })
+}
+
 export async function completeOnboarding(input: CompleteOnboardingInput): Promise<void> {
   await apiFetch<{ completed: boolean }>('/api/onboarding/complete', {
     method: 'POST',

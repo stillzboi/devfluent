@@ -97,6 +97,7 @@ export default function Settings() {
         return (
           <AccountSettings
             email={user?.email ?? ''}
+            isGuest={user?.is_anonymous}
             onSignOut={async () => {
               await signOut()
               navigate('/login', { replace: true })

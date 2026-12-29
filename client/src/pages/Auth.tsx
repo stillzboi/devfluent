@@ -1,22 +1,25 @@
 import type { KeyboardEvent } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { AuthForm } from '../components/auth/AuthForm'
 import { SocialButtons } from '../components/auth/SocialButtons'
 import AuthLayout from '../components/layout/AuthLayout'
 import { useAuthForm } from '../hooks/useAuthForm'
-import { Card } from '../components/ui'
+import { Button, Card } from '../components/ui'
 import { PasswordRecoveryForm } from '../components/auth/PasswordRecoveryForm'
 import { useAuth } from '../hooks/useAuth'
 
 // GitHub y Google se muestran solo cuando están configurados en Supabase.
 const oauthEnabled = import.meta.env.VITE_ENABLE_OAUTH === 'true'
+// Requiere activar "Anonymous sign-ins" en Supabase.
+const guestEnabled = import.meta.env.VITE_ENABLE_GUEST === 'true'
 
 export default function Auth() {
   const { isPasswordRecovery, user } = useAuth()
   const auth = useAuthForm()
 
   if (isPasswordRecovery) return <PasswordRecoveryForm />
-  if (user) return <Navigate replace to="/path" />
+  // Guests can still open this page to move to a real account.
+  if (user && !user.is_anonymous) return <Navigate replace to="/path" />
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const tabs = Array.from(
@@ -138,6 +141,29 @@ export default function Auth() {
           >
             {auth.statusMessage}
           </p>
+        )}
+
+        {user?.is_anonymous ? (
+          <Link
+            className="self-center rounded-sm font-label text-label-md text-light-primary underline underline-offset-4 pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+            to="/path"
+          >
+            Back to the guest workspace
+          </Link>
+        ) : guestEnabled && (
+          <div className="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-lg">
+            <Button
+              className="w-full py-3"
+              disabled={auth.isLoading}
+              onClick={() => void auth.signInAsGuest()}
+              variant="secondary"
+            >
+              Explore as a guest
+            </Button>
+            <p className="text-center font-body text-body-sm text-light-on-surface-variant">
+              No email needed. Opens a private workspace with sample data.
+            </p>
+          </div>
         )}
       </Card>
     </AuthLayout>

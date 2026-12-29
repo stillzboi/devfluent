@@ -74,6 +74,7 @@ The client runs at `http://localhost:5173` and the API at `http://localhost:3001
 | `VITE_API_URL` | Client | API base URL, e.g. `http://localhost:3001` |
 | `VITE_SUPABASE_URL` | Client | Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | Client | Public anon/publishable key; safe to expose in the browser when RLS is enabled |
+| `VITE_ENABLE_GUEST` | Client | `true` shows **Explore as a guest**; see [Guest access](#guest-access) |
 | `PORT` | Server | HTTP port; defaults to `3001` locally and is supplied by Render in production |
 | `CLIENT_ORIGIN` | Server | The single allowed frontend origin for CORS |
 | `SUPABASE_URL` | Server | Supabase project URL |
@@ -108,6 +109,25 @@ Import the repository into Vercel and set the project **Root Directory** to `cli
 - `VITE_SUPABASE_ANON_KEY=<Supabase anon/publishable key>`
 
 The `client/vercel.json` rewrite sends client-side routes to `index.html`, so refreshing a React Router URL works. Vite embeds `VITE_` values into the browser bundle: only the public Supabase anon/publishable key belongs there. Never configure `SUPABASE_SERVICE_ROLE_KEY` or `AI_API_KEY` in Vercel.
+
+### Guest access
+
+Guests get their own Supabase anonymous session, so nobody shares a password or sees another visitor's data. `POST /api/guest/start` completes the profile and adds sample cards and error patterns. No migration is needed.
+
+To turn it on, in this order:
+
+1. Deploy the API with this version, so the guest limits are active first.
+2. In Supabase, open **Authentication → Sign In / Providers** and enable **Anonymous sign-ins**.
+3. Set `VITE_ENABLE_GUEST=true` in Vercel and redeploy the client.
+
+Limits: each guest has 10 AI requests every 15 minutes, and all guests together share 60 per day. Guests do not receive AI profile suggestions. The counters live in the API's memory, so they restart with the server; also set a spending limit with the AI provider.
+
+Guest accounts stay in the database until they are deleted. To remove those older than 30 days, with all their data, run this in the SQL Editor:
+
+```sql
+delete from auth.users
+where is_anonymous is true and created_at < now() - interval '30 days';
+```
 
 ### Supabase Auth redirects and OAuth
 

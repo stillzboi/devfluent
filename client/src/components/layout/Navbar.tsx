@@ -144,7 +144,7 @@ export default function Navbar() {
               onClick={() => setIsUserMenuOpen((isOpen) => !isOpen)}
               type="button"
             >
-              {user?.email ?? 'Account'}
+              {user?.is_anonymous ? 'Guest' : user?.email ?? 'Account'}
             </button>
             {isUserMenuOpen && (
               <div

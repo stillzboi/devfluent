@@ -15,6 +15,7 @@ export interface AuthService {
   signIn(input: SignInInput): Promise<void>
   signUp(input: SignUpInput): Promise<boolean>
   signInWithOAuth(provider: OAuthProvider): Promise<void>
+  signInAsGuest(): Promise<void>
   signOut(): Promise<void>
   resetPassword(email: string): Promise<void>
   updatePassword(password: string): Promise<void>
@@ -44,6 +45,11 @@ export const authService: AuthService = {
       provider,
       options: { redirectTo: `${window.location.origin}/path` },
     })
+    if (error) throw error
+  },
+
+  async signInAsGuest() {
+    const { error } = await supabase.auth.signInAnonymously()
     if (error) throw error
   },
 
