@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 const sections = [
   {
     title: 'Study Path',
-    description: 'Follow your A2-to-B2 roadmap with short, practical activities.',
+    description: 'Follow your B1-to-B2 roadmap with short, practical activities.',
     to: '/path',
     label: 'View study path',
   },

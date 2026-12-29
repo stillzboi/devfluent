@@ -8,7 +8,7 @@ interface PathFilterTabsProps {
 
 const filters: { id: PathFilter; label: string }[] = [
   { id: 'all', label: 'Full path' },
-  { id: 'a2', label: 'A2+ Base' },
+  { id: 'a2', label: 'A2+ Review' },
   { id: 'b1', label: 'B1 Remote' },
   { id: 'b2', label: 'B2 Interviews' },
 ]

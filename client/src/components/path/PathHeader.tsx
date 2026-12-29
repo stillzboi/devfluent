@@ -5,7 +5,7 @@ interface PathHeaderProps {
   totalActivities: number
 }
 
-const milestones = ['A2', 'A2+ → B1', 'B1+', 'B2 Goal']
+const milestones = ['A2+ review', 'B1', 'B1+', 'B2 goal']
 
 export function PathHeader({ completedCount, totalActivities }: PathHeaderProps) {
   const progress = totalActivities > 0
@@ -28,7 +28,7 @@ export function PathHeader({ completedCount, totalActivities }: PathHeaderProps)
             className="font-headline text-display-lg-mobile text-balance text-light-on-surface md:text-headline-lg"
             id="path-heading"
           >
-            A2 to B2 study path for developers
+            B1 to B2 study path for developers
           </h1>
           <p className="font-body text-body-md text-pretty text-light-on-surface-variant">
             A balanced daily mix: speak in standups, write clearly in Slack and pull requests, and
