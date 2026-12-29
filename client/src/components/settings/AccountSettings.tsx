@@ -78,7 +78,7 @@ export function AccountSettings({ email, isGuest = false, onSignOut }: AccountSe
             </SettingsField>
             {passwordError && <p className="text-body-sm text-light-error" role="alert">{passwordError}</p>}
             {passwordNotice && <p className="text-body-sm text-on-success-container" role="status">{passwordNotice}</p>}
-            <Button disabled={isUpdatingPassword} type="submit">
+            <Button isLoading={isUpdatingPassword} disabled={isUpdatingPassword} type="submit">
               {isUpdatingPassword ? 'Updating…' : 'Change password'}
             </Button>
           </form>
@@ -92,7 +92,7 @@ export function AccountSettings({ email, isGuest = false, onSignOut }: AccountSe
             : 'Sign out of this account on this device.'}
         </p>
         {signOutError && <p className="text-body-sm text-light-error" role="alert">{signOutError}</p>}
-        <Button disabled={isSigningOut} onClick={() => void handleSignOut()} variant="secondary">
+        <Button isLoading={isSigningOut} disabled={isSigningOut} onClick={() => void handleSignOut()} variant="secondary">
           {isSigningOut ? 'Signing out…' : 'Sign out'}
         </Button>
       </div>

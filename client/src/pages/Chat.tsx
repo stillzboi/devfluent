@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChatComposer } from '../components/chat/ChatComposer'
 import { MessageList } from '../components/chat/MessageList'
 import { SessionNotes } from '../components/chat/SessionNotes'
-import { Button, Card } from '../components/ui'
+import { Button, Card, Skeleton } from '../components/ui'
 import { useConversationMessages, useConversations, useSendTutorMessage } from '../hooks/useChat'
 import type {
   ChatRequest,
@@ -123,7 +123,10 @@ export default function Chat() {
         </div>
         <div className="flex flex-wrap items-center gap-gutter-sm">
           {conversationsQuery.isLoading ? (
-            <div aria-label="Loading conversations" className="h-10 w-48 animate-pulse rounded-md bg-light-surface-container-high" />
+            <div role="status">
+              <span className="sr-only">Loading conversations</span>
+              <Skeleton className="h-10 w-48 rounded-md" />
+            </div>
           ) : conversationsQuery.isError ? (
             <Button onClick={() => void conversationsQuery.refetch()} variant="secondary">
               Retry conversations
@@ -184,10 +187,11 @@ export default function Chat() {
                 />
               </div>
             ) : conversationsQuery.isLoading || messagesQuery.isLoading ? (
-              <div aria-label="Loading conversation" className="flex flex-col gap-gutter-md p-gutter-lg">
-                <div className="h-20 animate-pulse rounded-default bg-light-surface-container-high" />
-                <div className="ml-auto h-16 w-3/4 animate-pulse rounded-default bg-light-primary-container" />
-                <div className="h-20 w-4/5 animate-pulse rounded-default bg-light-surface-container-high" />
+              <div className="flex flex-col gap-gutter-md p-gutter-lg" role="status">
+                <span className="sr-only">Loading conversation</span>
+                <Skeleton className="h-20 w-4/5 rounded-default" />
+                <Skeleton className="ml-auto h-14 w-3/5 rounded-default" />
+                <Skeleton className="h-24 w-4/5 rounded-default" />
               </div>
             ) : messagesQuery.isError ? (
               <div className="p-gutter-md">

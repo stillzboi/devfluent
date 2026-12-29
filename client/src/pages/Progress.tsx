@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Button } from '../components/ui'
+import { Button, Card, Skeleton } from '../components/ui'
 import { ErrorPatternsTable } from '../components/progress/ErrorPatternsTable'
 import { SuggestionsForYouCard } from '../components/profileSuggestions/SuggestionsForYouCard'
 import { StatCard } from '../components/progress/StatCard'
@@ -48,9 +48,13 @@ export default function Progress() {
       <SuggestionsForYouCard />
 
       {summaryQuery.isLoading ? (
-        <div aria-label="Loading progress" className="grid grid-cols-2 gap-gutter-md lg:grid-cols-4">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div className="h-28 animate-pulse rounded-default bg-light-surface-container-high" key={index} />
+        <div className="grid grid-cols-2 gap-gutter-md lg:grid-cols-4" role="status">
+          <span className="sr-only">Loading progress</span>
+          {[0, 1, 2, 3].map((item) => (
+            <Card className="flex h-28 flex-col justify-between" key={item}>
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-8 w-16" />
+            </Card>
           ))}
         </div>
       ) : summaryQuery.isError ? (
@@ -119,7 +123,7 @@ export default function Progress() {
                 value={minutes}
               />
             </label>
-            <Button disabled={logMutation.isPending} type="submit">
+            <Button isLoading={logMutation.isPending} disabled={logMutation.isPending} type="submit">
               {logMutation.isPending ? 'Logging…' : 'Add minutes'}
             </Button>
           </form>

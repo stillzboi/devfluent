@@ -5,7 +5,7 @@ import {
   useDismissProfileSuggestion,
   useProfileSuggestions,
 } from '../../hooks/useProfileSuggestions'
-import { Button, Card } from '../ui'
+import { Button, Card, Skeleton } from '../ui'
 
 interface SuggestionsForYouCardProps {
   disabled?: boolean
@@ -64,9 +64,11 @@ export function SuggestionsForYouCard({
       </header>
 
       {suggestionsQuery.isLoading ? (
-        <p className="text-body-sm text-light-on-surface-variant" role="status">
-          Reviewing your recent learning activity…
-        </p>
+        <div className="flex flex-col gap-gutter-sm" role="status">
+          <span className="sr-only">Reviewing your recent learning activity</span>
+          <Skeleton className="h-4 w-3/5" />
+          <Skeleton className="h-4 w-2/5" />
+        </div>
       ) : suggestionsQuery.isError ? (
         <div className="flex flex-wrap items-center justify-between gap-gutter-sm" role="alert">
           <span className="text-body-sm text-light-error">{suggestionsQuery.error.message}</span>
@@ -99,7 +101,7 @@ export function SuggestionsForYouCard({
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-gutter-xs">
-                  <Button
+                  <Button isLoading={acceptMutation.isPending && acceptMutation.variables === suggestion.id}
                     disabled={disabled || isMutating}
                     onClick={() => accept(suggestion.id)}
                     size="sm"
@@ -108,7 +110,7 @@ export function SuggestionsForYouCard({
                       ? 'Accepting…'
                       : 'Accept'}
                   </Button>
-                  <Button
+                  <Button isLoading={dismissMutation.isPending && dismissMutation.variables === suggestion.id}
                     disabled={disabled || isMutating}
                     onClick={() => dismiss(suggestion.id)}
                     size="sm"

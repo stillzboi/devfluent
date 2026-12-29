@@ -125,7 +125,7 @@ export function PlacementTest({ onUseLevel, onChooseAnother }: PlacementTestProp
                     Next question
                   </Button>
                 ) : (
-                  <Button
+                  <Button isLoading={submitMutation.isPending}
                     disabled={!selectedAnswer || submitMutation.isPending}
                     onClick={submitAnswers}
                   >

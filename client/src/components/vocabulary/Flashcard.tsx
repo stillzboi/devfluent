@@ -100,11 +100,12 @@ export function Flashcard({
                 <button
                   key={rating.id}
                   className={`flex min-h-12 items-center justify-center rounded-md border border-light-outline-variant px-3 py-2.5 font-label text-label-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${ratingClasses[rating.id]}`}
+                  aria-busy={isReviewing || undefined}
                   disabled={isReviewing}
                   onClick={() => onRate(rating.id)}
                   type="button"
                 >
-                  {isReviewing ? 'Saving…' : rating.label}
+                  {rating.label}
                 </button>
               ))}
             </div>

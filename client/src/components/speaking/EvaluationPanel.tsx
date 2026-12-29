@@ -1,4 +1,4 @@
-import { Badge, Card } from '../ui'
+import { Badge, Card, WorkingCard } from '../ui'
 import type { Evaluation } from '../../types/speaking'
 
 interface EvaluationPanelProps {
@@ -63,10 +63,7 @@ export function EvaluationPanel({ evaluation, isEvaluating }: EvaluationPanelPro
         </>
       ) : (
         isEvaluating ? (
-          <div aria-label="Evaluating speaking" className="flex flex-col gap-gutter-sm py-gutter-md">
-            <div className="h-14 animate-pulse rounded-default bg-light-surface-container-high" />
-            <div className="h-12 animate-pulse rounded-default bg-light-surface-container-high" />
-          </div>
+          <WorkingCard isFramed={false} detail="Checking your transcript and choosing one thing to improve." title="Reviewing your answer" />
         ) : (
           <p aria-live="polite" className="py-gutter-md font-body text-body-sm text-light-on-surface-variant">
             Your speaking evaluation will appear here after you submit a transcript.

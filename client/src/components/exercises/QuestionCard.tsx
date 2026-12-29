@@ -96,7 +96,7 @@ export function QuestionCard({
           <p className="font-mono text-label-sm text-light-on-surface-variant">
             Source: Your practice history
           </p>
-          <Button
+          <Button isLoading={isAnswering}
             disabled={answer ? false : selectedOptionId === null || isAnswering}
             onClick={answer ? onNextQuestion : onCheckAnswer}
           >

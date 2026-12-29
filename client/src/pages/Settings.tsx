@@ -17,7 +17,7 @@ import { VoiceSettings } from '../components/settings/VoiceSettings'
 import { SettingsTabNavigation } from '../components/settings/SettingsTabNavigation'
 import type { SettingsTab } from '../components/settings/settingsTabs'
 import { UnsavedChangesDialog } from '../components/settings/UnsavedChangesDialog'
-import { Button } from '../components/ui'
+import { Button, Card, Skeleton } from '../components/ui'
 import { SuggestionsForYouCard } from '../components/profileSuggestions/SuggestionsForYouCard'
 
 export default function Settings() {
@@ -124,10 +124,17 @@ export default function Settings() {
       />
 
       {settingsQuery.isLoading ? (
-        <div aria-label="Loading settings" className="flex flex-col gap-gutter-md" role="status">
+        <div className="flex flex-col gap-gutter-md" role="status">
           <span className="sr-only">Loading settings</span>
-          <div className="h-12 animate-pulse rounded-md bg-light-surface-container-high" />
-          <div className="h-64 animate-pulse rounded-default bg-light-surface-container-high" />
+          <Skeleton className="h-10 w-80 max-w-full rounded-md" />
+          <Card className="flex flex-col gap-gutter-lg" padding="lg">
+            {[0, 1, 2].map((field) => (
+              <div className="flex flex-col gap-gutter-sm" key={field}>
+                <Skeleton className="h-3 w-28" />
+                <Skeleton className="h-10 w-full max-w-lg rounded-md" />
+              </div>
+            ))}
+          </Card>
         </div>
       ) : settingsQuery.isError ? (
         <div className="flex flex-wrap items-center justify-between gap-gutter-sm rounded-default border border-light-error bg-light-error-container px-gutter-md py-gutter-sm text-light-on-error-container" role="alert">
@@ -163,7 +170,7 @@ export default function Settings() {
                 </span>
               )}
             </div>
-            <Button disabled={!isDirty || saveMutation.isPending} onClick={handleSave} type="button">
+            <Button isLoading={saveMutation.isPending} disabled={!isDirty || saveMutation.isPending} onClick={handleSave} type="button">
               {saveMutation.isPending ? 'Saving…' : 'Save changes'}
             </Button>
           </div>

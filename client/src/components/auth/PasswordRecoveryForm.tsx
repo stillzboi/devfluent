@@ -66,7 +66,7 @@ export function PasswordRecoveryForm() {
               value={password}
             />
           </div>
-          <Button disabled={isLoading} type="submit">
+          <Button isLoading={isLoading} disabled={isLoading} type="submit">
             {isLoading ? 'Please wait…' : 'Update password'}
           </Button>
         </form>

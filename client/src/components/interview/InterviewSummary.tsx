@@ -1,4 +1,4 @@
-import { Badge, Button, Card } from '../ui'
+import { Badge, Button, Card, WorkingCard } from '../ui'
 import type { InterviewAnswer, InterviewEvaluation } from '../../types/interview'
 
 interface InterviewSummaryProps {
@@ -88,10 +88,7 @@ export function InterviewSummary({
       )}
 
       {isEvaluating && (
-        <div aria-label="Evaluating interview" className="flex flex-col gap-gutter-sm rounded-default border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
-          <div className="h-6 animate-pulse rounded bg-light-surface-container-high" />
-          <div className="h-16 animate-pulse rounded bg-light-surface-container-high" />
-        </div>
+        <WorkingCard detail="Checking clarity, structure and grammar in each answer." title="Reviewing your interview" />
       )}
 
       {evaluation ? (
@@ -150,7 +147,7 @@ export function InterviewSummary({
           </p>
         </Card>
       ) : (
-        <Button className="w-fit" disabled={isEvaluating} onClick={onEvaluate}>
+        <Button isLoading={isEvaluating} className="w-fit" disabled={isEvaluating} onClick={onEvaluate}>
           {isEvaluating ? 'Evaluating…' : error ? 'Retry evaluation' : 'Evaluate with AI'}
         </Button>
       )}

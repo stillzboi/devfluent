@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { ExerciseSummary } from '../components/exercises/ExerciseSummary'
 import { QuestionCard } from '../components/exercises/QuestionCard'
 import { WeakSpotsQueue } from '../components/exercises/WeakSpotsQueue'
-import { Button, Card } from '../components/ui'
+import { Button, Card, Skeleton, WorkingCard } from '../components/ui'
 import { useAnswerExercise, useGenerateExercises, useWeakSpots } from '../hooks/useExercises'
 import type { ExerciseQuestion } from '../services/exercises'
 import type { Question } from '../types/exercises'
@@ -149,12 +149,7 @@ export default function Exercises() {
       <div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
         <div className="lg:col-span-8">
           {generateMutation.isPending ? (
-            <div aria-label="Generating exercises" className="flex min-h-80 animate-pulse flex-col gap-gutter-md rounded-default border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
-              <div className="h-6 w-40 rounded bg-light-surface-container-high" />
-              <div className="h-10 rounded bg-light-surface-container-high" />
-              <div className="h-14 rounded bg-light-surface-container-high" />
-              <div className="h-14 rounded bg-light-surface-container-high" />
-            </div>
+            <WorkingCard className="min-h-80" detail="Building five questions from the errors you make most." title="Writing your practice set" />
           ) : isFinished ? (
             <ExerciseSummary
               correctCount={correctCount}
@@ -187,7 +182,13 @@ export default function Exercises() {
           )}
         </div>
         {weakSpotsQuery.isLoading ? (
-          <div aria-label="Loading weak spots" className="h-64 animate-pulse rounded-default bg-light-surface-container-high lg:col-span-4" />
+          <div className="lg:col-span-4" role="status">
+            <span className="sr-only">Loading weak spots</span>
+            <Card className="flex flex-col gap-gutter-md">
+              <Skeleton className="h-5 w-32" />
+              {[0, 1, 2].map((item) => <Skeleton className="h-14 w-full rounded-md" key={item} />)}
+            </Card>
+          </div>
         ) : (
           <WeakSpotsQueue
             activeWeakSpotId={activeWeakSpotId}

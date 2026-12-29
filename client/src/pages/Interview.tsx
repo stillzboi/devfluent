@@ -386,8 +386,8 @@ export default function Interview() {
               className="flex flex-col gap-gutter-md lg:col-span-7"
             >
               {settingsQuery.isLoading && (
-                <p className="text-body-sm text-light-on-surface-variant" role="status">
-                  Loading your preferred English accent…
+                <p className="sr-only" role="status">
+                  Loading your preferred English accent
                 </p>
               )}
               {settingsQuery.isError && (

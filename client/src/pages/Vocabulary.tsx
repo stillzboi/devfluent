@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { DeckList } from '../components/vocabulary/DeckList'
 import { Flashcard } from '../components/vocabulary/Flashcard'
 import { VocabularyHeader } from '../components/vocabulary/VocabularyHeader'
-import { Button, Card } from '../components/ui'
+import { Button, Card, Skeleton } from '../components/ui'
 import {
   useCreateVocabCard,
   useDueCards,
@@ -126,7 +126,14 @@ export default function Vocabulary() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-gutter-lg px-gutter-md py-gutter-lg sm:px-page-margin">
       {statsQuery.isLoading ? (
-        <div aria-label="Loading vocabulary statistics" className="h-24 animate-pulse rounded-default bg-light-surface-container-high" />
+        <div className="flex flex-col justify-between gap-gutter-md md:flex-row md:items-end" role="status">
+          <span className="sr-only">Loading vocabulary statistics</span>
+          <div className="flex flex-col gap-gutter-sm">
+            <Skeleton className="h-3 w-44" />
+            <Skeleton className="h-8 w-60" />
+          </div>
+          <Skeleton className="h-11 w-64" />
+        </div>
       ) : (
         <VocabularyHeader
           dueCount={stats?.dueToday ?? cards.length}
@@ -139,8 +146,8 @@ export default function Vocabulary() {
         <RetryNotice message={statsQuery.error.message} onRetry={() => void statsQuery.refetch()} />
       )}
       {learnerSettingsQuery.isLoading && (
-        <p className="text-body-sm text-light-on-surface-variant" role="status">
-          Loading your voice preference…
+        <p className="sr-only" role="status">
+          Loading your voice preference
         </p>
       )}
       {learnerSettingsQuery.isError && (
@@ -179,11 +186,14 @@ export default function Vocabulary() {
       <div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
         <div className="lg:col-span-8">
           {dueQuery.isLoading ? (
-            <div aria-label="Loading due vocabulary cards" className="flex min-h-96 animate-pulse flex-col gap-gutter-lg rounded-default border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
-              <div className="h-8 w-40 rounded bg-light-surface-container-high" />
-              <div className="h-12 w-2/3 rounded bg-light-surface-container-high" />
-              <div className="h-20 rounded bg-light-surface-container-high" />
-              <div className="mt-auto h-12 rounded bg-light-surface-container-high" />
+            <div role="status">
+              <span className="sr-only">Loading due vocabulary cards</span>
+              <Card className="flex min-h-80 flex-col gap-gutter-lg" padding="lg">
+                <Skeleton className="h-6 w-32" />
+                <Skeleton className="h-10 w-1/2" />
+                <Skeleton className="h-5 w-4/5" />
+                <Skeleton className="mt-auto h-12 w-full rounded-md" />
+              </Card>
             </div>
           ) : !dueQuery.isError && currentCard ? (
             <Flashcard
@@ -237,7 +247,7 @@ export default function Vocabulary() {
                 placeholder="Topic (optional)"
                 value={topic}
               />
-              <Button disabled={generateMutation.isPending} type="submit">
+              <Button isLoading={generateMutation.isPending} disabled={generateMutation.isPending} type="submit">
                 {generateMutation.isPending ? 'Generating…' : 'Generate with AI'}
               </Button>
             </form>
@@ -281,7 +291,7 @@ export default function Vocabulary() {
                   placeholder="Deck (optional)"
                   value={manualDeck}
                 />
-                <Button disabled={createMutation.isPending} type="submit" variant="secondary">
+                <Button isLoading={createMutation.isPending} disabled={createMutation.isPending} type="submit" variant="secondary">
                   {createMutation.isPending ? 'Saving…' : 'Save card'}
                 </Button>
               </form>

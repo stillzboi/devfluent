@@ -104,7 +104,7 @@ export function ResponseEditor({
           )}
         </div>
 
-        <Button
+        <Button isLoading={isGrading}
           className="shrink-0"
           disabled={submitDisabled}
           onClick={onSubmit}

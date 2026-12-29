@@ -50,6 +50,7 @@ export function useAuthForm() {
   const [formError, setFormError] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [isGuestLoading, setIsGuestLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
   function changeMode(nextMode: AuthMode) {
@@ -148,12 +149,14 @@ export function useAuthForm() {
     setFormError('')
     setStatusMessage('')
     setIsLoading(true)
+    setIsGuestLoading(true)
     try {
       await authService.signInAsGuest()
       navigate('/path', { replace: true })
     } catch {
       setFormError('Guest access is not available right now. You can create a free account instead.')
     } finally {
+      setIsGuestLoading(false)
       setIsLoading(false)
     }
   }
@@ -190,6 +193,7 @@ export function useAuthForm() {
     formError,
     statusMessage,
     isLoading,
+    isGuestLoading,
     showPassword,
     togglePasswordVisibility: () => setShowPassword((isVisible) => !isVisible),
     submit,

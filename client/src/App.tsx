@@ -4,7 +4,7 @@ import Auth from './pages/Auth'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import { OnboardingGuard } from './components/auth/OnboardingGuard'
 import AppLayout from './components/layout/AppLayout'
-import { PageLoading } from './components/layout/PageLoading'
+import { LoadingScreen } from './components/layout/LoadingScreen'
 
 // Auth stays in the main bundle because it is the first page most visitors see.
 const Chat = lazy(() => import('./pages/Chat'))
@@ -21,7 +21,7 @@ const Settings = lazy(() => import('./pages/Settings'))
 
 export default function App() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<LoadingScreen title="Opening DevFluent" />}>
       <Routes>
         <Route path="/login" element={<Auth />} />
         <Route element={<ProtectedRoute />}>

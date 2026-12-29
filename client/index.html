@@ -13,7 +13,14 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- First paint, replaced by React. Keep in step with LoadingScreen.tsx. -->
+      <div class="loading-screen" role="status" aria-label="Opening DevFluent">
+        <span class="loading-mark" aria-hidden="true">df</span>
+        <span class="loading-track" aria-hidden="true"></span>
+        <div class="loading-copy"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

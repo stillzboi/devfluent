@@ -12,6 +12,7 @@ interface AuthFormProps {
   values: AuthFormValues
   fieldErrors: AuthFieldErrors
   isLoading: boolean
+  isSubmitting: boolean
   showPassword: boolean
   onFieldChange: (field: AuthField, value: string) => void
   onTogglePassword: () => void
@@ -24,6 +25,7 @@ export function AuthForm({
   values,
   fieldErrors,
   isLoading,
+  isSubmitting,
   showPassword,
   onFieldChange,
   onTogglePassword,
@@ -119,8 +121,8 @@ export function AuthForm({
         </div>
       </div>
 
-      <Button className="mt-gutter-xs w-full py-3" disabled={isLoading} type="submit">
-        {isLoading ? 'Please wait…' : isRegister ? 'Create Workspace' : 'Sign in to Workspace'}
+      <Button className="mt-gutter-xs w-full py-3" disabled={isLoading} isLoading={isSubmitting} type="submit">
+        {isSubmitting ? (isRegister ? 'Creating your account…' : 'Signing in…') : isRegister ? 'Create Workspace' : 'Sign in to Workspace'}
       </Button>
     </form>
   )

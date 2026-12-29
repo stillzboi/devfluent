@@ -31,7 +31,7 @@ export function RecordControls({
         {isListening ? 'Stop' : 'Record Answer'}
       </Button>
 
-      <Button
+      <Button isLoading={isEvaluating}
         disabled={!hasTranscript || isListening || isEvaluating}
         onClick={onEvaluate}
       >

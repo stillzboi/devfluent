@@ -183,7 +183,7 @@ export default function Onboarding() {
             {activeStep < steps.length - 1 ? (
               <Button onClick={moveNext}>Next</Button>
             ) : (
-              <Button disabled={completeMutation.isPending} onClick={handleStartLearning}>
+              <Button isLoading={completeMutation.isPending} disabled={completeMutation.isPending} onClick={handleStartLearning}>
                 {completeMutation.isPending ? 'Saving your plan…' : 'Start learning'}
               </Button>
             )}

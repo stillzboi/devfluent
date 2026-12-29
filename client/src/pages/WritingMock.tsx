@@ -5,7 +5,7 @@ import { ExamModeToggle } from '../components/mock/ExamModeToggle'
 import { PromptPanel } from '../components/mock/PromptPanel'
 import { ResponseEditor } from '../components/mock/ResponseEditor'
 import { WritingResultsPanel } from '../components/mock/WritingResultsPanel'
-import { Button } from '../components/ui'
+import { Button, WorkingCard } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import { useAutosave } from '../hooks/useAutosave'
 import { formatDuration, useCountdown } from '../hooks/useCountdown'
@@ -137,10 +137,7 @@ function WritingMockSession({ mode, onModeChange }: WritingMockSessionProps) {
               </div>
             )}
             {isGrading && (
-              <div aria-label="Generating writing evaluation" className="flex flex-col gap-gutter-sm rounded-default border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
-                <div className="h-6 animate-pulse rounded bg-light-surface-container-high" />
-                <div className="h-14 animate-pulse rounded bg-light-surface-container-high" />
-              </div>
+              <WorkingCard detail="Reading your response against the scoring criteria." title="Grading your writing" />
             )}
             {evaluation && <WritingResultsPanel evaluation={evaluation} />}
           </div>

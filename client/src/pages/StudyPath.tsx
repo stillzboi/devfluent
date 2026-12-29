@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PathFilterTabs } from '../components/path/PathFilterTabs'
 import { PathHeader } from '../components/path/PathHeader'
+import { PathSkeleton } from '../components/path/PathSkeleton'
 import { TodayPanel } from '../components/path/TodayPanel'
 import { UnitCard } from '../components/path/UnitCard'
 import { Button, Card } from '../components/ui'
@@ -104,7 +105,7 @@ export default function StudyPath() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-gutter-lg px-gutter-md py-gutter-lg sm:px-page-margin sm:py-gutter-xl">
       {pathQuery.isLoading ? (
-        <div aria-label="Loading study path" className="h-48 animate-pulse rounded-default bg-light-surface-container-high" />
+        <PathSkeleton />
       ) : pathQuery.isError ? (
         <div className="flex flex-wrap items-center justify-between gap-gutter-sm rounded-default border border-light-error bg-light-error-container px-gutter-md py-gutter-sm text-light-on-error-container" role="alert">
           <span>{pathQuery.error.message}</span>
@@ -122,8 +123,8 @@ export default function StudyPath() {
         <>
           <PathHeader completedCount={completedCount} totalActivities={totalActivities} />
           {learnerSettingsQuery.isLoading && (
-            <p className="text-body-sm text-light-on-surface-variant" role="status">
-              Loading your personalized study plan…
+            <p className="sr-only" role="status">
+              Loading your personalized study plan
             </p>
           )}
           {learnerSettingsQuery.isError && (

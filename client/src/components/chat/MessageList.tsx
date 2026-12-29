@@ -85,9 +85,21 @@ export function MessageList({ isSending, messages }: MessageListProps) {
         )
       })}
       {isSending && (
-        <Card aria-label="Tutor is responding" className="animate-pulse text-light-on-surface-variant" padding="md">
-          Tutor is preparing a reply…
-        </Card>
+        <div
+          className="flex w-fit items-center gap-gutter-sm rounded-default border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant"
+          role="status"
+        >
+          <span aria-hidden="true" className="flex gap-1 text-light-primary">
+            {[0, 150, 300].map((delay) => (
+              <span
+                className="typing-dot size-1.5 rounded-full bg-current"
+                key={delay}
+                style={{ animationDelay: `${delay}ms` }}
+              />
+            ))}
+          </span>
+          Your tutor is writing
+        </div>
       )}
     </div>
   )

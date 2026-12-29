@@ -37,8 +37,8 @@ export function ChatComposer({ isSending = false, onChange, onSend, value }: Cha
           Your message will be sent to your saved tutor conversation.
         </span>
         <div className="flex shrink-0 justify-end gap-gutter-xs">
-          <Button disabled={!value.trim() || isSending} type="submit">
-            <Icon name="send" />
+          <Button disabled={!value.trim() || isSending} isLoading={isSending} type="submit">
+            {!isSending && <Icon name="send" />}
             <span>{isSending ? 'Sending…' : 'Send'}</span>
           </Button>
         </div>

@@ -115,6 +115,7 @@ export default function Auth() {
         <AuthForm
           fieldErrors={auth.fieldErrors}
           isLoading={auth.isLoading}
+          isSubmitting={auth.isLoading && !auth.isGuestLoading}
           mode={auth.mode}
           onFieldChange={auth.updateField}
           onForgotPassword={auth.resetPassword}
@@ -155,10 +156,11 @@ export default function Auth() {
             <Button
               className="w-full py-3"
               disabled={auth.isLoading}
+              isLoading={auth.isGuestLoading}
               onClick={() => void auth.signInAsGuest()}
               variant="secondary"
             >
-              Explore as a guest
+              {auth.isGuestLoading ? 'Opening your workspace…' : 'Explore as a guest'}
             </Button>
             <p className="text-center font-body text-body-sm text-light-on-surface-variant">
               No email needed. Opens a private workspace with sample data.

@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { LoadingScreen } from '../layout/LoadingScreen'
 import { Button } from '../ui'
 import { useAuth } from '../../hooks/useAuth'
 import { useOnboardingStatus } from '../../hooks/useOnboarding'
@@ -10,12 +11,13 @@ export function OnboardingGuard() {
   const isOnboardingRoute = location.pathname === '/onboarding'
 
   if (onboardingStatus.isLoading) {
-    return (
-      <p className="p-gutter-lg" role="status">
-        {user?.is_anonymous
-          ? 'Preparing your guest workspace. If the server was idle, this can take about a minute…'
-          : 'Checking your learning setup…'}
-      </p>
+    return user?.is_anonymous ? (
+      <LoadingScreen
+        detail="Sample cards and a study plan are on the way."
+        title="Preparing your guest workspace"
+      />
+    ) : (
+      <LoadingScreen detail="Getting your study plan." title="Opening your workspace" />
     )
   }
 

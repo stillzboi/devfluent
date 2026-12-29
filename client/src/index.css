@@ -182,3 +182,124 @@ a {
     font-size: 16px;
   }
 }
+
+/* Loading states. index.html uses these too, so they cannot depend on React. */
+.loading-screen {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  background: var(--color-light-background);
+}
+
+.loading-mark {
+  display: flex;
+  width: 56px;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--color-light-primary);
+  color: var(--color-light-on-primary);
+  font: 500 19px/1 var(--font-mono);
+}
+
+.loading-track {
+  position: relative;
+  width: 160px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--color-light-surface-container-highest);
+}
+
+.loading-track::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-light-primary);
+  content: "";
+  animation: loading-travel 1.4s ease-in-out infinite;
+}
+
+/* Keeps the mark in place while the text is still missing in index.html. */
+.loading-copy {
+  min-height: 72px;
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-light-surface-container-high);
+}
+
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-light-surface-container-low), transparent);
+  content: "";
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.8s ease-in-out infinite;
+}
+
+/* Quick page changes finish before this shows, so nothing flashes. */
+.skeleton-page {
+  animation: loading-appear 180ms ease-out 150ms both;
+}
+
+.spinner {
+  animation: spinner-turn 700ms linear infinite;
+}
+
+.typing-dot {
+  animation: typing-lift 1.2s ease-in-out infinite;
+}
+
+@keyframes loading-travel {
+  from { transform: translateX(-68%) scaleX(0.4); }
+  to { transform: translateX(68%) scaleX(0.4); }
+}
+
+@keyframes skeleton-sweep {
+  60%, to { transform: translateX(100%); }
+}
+
+@keyframes loading-appear {
+  from { opacity: 0; }
+}
+
+@keyframes spinner-turn {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes typing-lift {
+  0%, 60%, to { opacity: 0.35; transform: none; }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+@keyframes loading-breathe {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    display: none;
+  }
+
+  .loading-track::after,
+  .spinner,
+  .typing-dot {
+    animation: loading-breathe 2.4s ease-in-out infinite;
+  }
+}
+
+/* In a layer so that rounded-* classes can override it. */
+@layer components {
+  .skeleton {
+    border-radius: var(--radius-sm);
+  }
+}

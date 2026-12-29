@@ -163,7 +163,7 @@ export function TodayPanel({
           <Icon name="play_arrow" />
           Practice
         </Button>
-        <Button disabled={isCompleted || isCompleting} onClick={onComplete} variant="secondary">
+        <Button isLoading={isCompleting} disabled={isCompleted || isCompleting} onClick={onComplete} variant="secondary">
           <Icon name="check" />
           {isCompleting ? 'Saving…' : 'Done'}
         </Button>
