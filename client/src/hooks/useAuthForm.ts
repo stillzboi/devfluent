@@ -143,6 +143,21 @@ export function useAuthForm() {
     }
   }
 
+  async function signInAsGuest() {
+    setFieldErrors({})
+    setFormError('')
+    setStatusMessage('')
+    setIsLoading(true)
+    try {
+      await authService.signInAsGuest()
+      navigate('/path', { replace: true })
+    } catch {
+      setFormError('Guest access is not available right now. You can create a free account instead.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   async function resetPassword() {
     setFieldErrors({})
     setStatusMessage('')
@@ -179,6 +194,7 @@ export function useAuthForm() {
     togglePasswordVisibility: () => setShowPassword((isVisible) => !isVisible),
     submit,
     signInWithOAuth,
+    signInAsGuest,
     resetPassword,
   }
 }

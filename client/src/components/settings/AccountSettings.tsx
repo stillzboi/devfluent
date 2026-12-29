@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { authService } from '../../services/auth'
 import { Button } from '../ui'
 import { SettingsField, settingsInputClass } from './SettingsControls'
 
 interface AccountSettingsProps {
   email: string
+  isGuest?: boolean
   onSignOut: () => Promise<void>
 }
 
-export function AccountSettings({ email, onSignOut }: AccountSettingsProps) {
+export function AccountSettings({ email, isGuest = false, onSignOut }: AccountSettingsProps) {
   const [password, setPassword] = useState('')
   const [passwordNotice, setPasswordNotice] = useState('')
   const [passwordError, setPasswordError] = useState('')
@@ -52,30 +54,43 @@ export function AccountSettings({ email, onSignOut }: AccountSettingsProps) {
           Manage your sign-in details.
         </p>
       </div>
-      <SettingsField label="Email">
-        <input aria-readonly="true" className={`${settingsInputClass} opacity-70`} readOnly value={email} />
-      </SettingsField>
-      <form className="flex max-w-lg flex-col items-start gap-gutter-sm" onSubmit={handlePasswordChange}>
-        <SettingsField label="New password">
-          <input
-            autoComplete="new-password"
-            className={settingsInputClass}
-            minLength={8}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            type="password"
-            value={password}
-          />
-        </SettingsField>
-        {passwordError && <p className="text-body-sm text-light-error" role="alert">{passwordError}</p>}
-        {passwordNotice && <p className="text-body-sm text-on-success-container" role="status">{passwordNotice}</p>}
-        <Button disabled={isUpdatingPassword} type="submit">
-          {isUpdatingPassword ? 'Updating…' : 'Change password'}
-        </Button>
-      </form>
+      {isGuest ? (
+        <p className="text-body-md">
+          This is a guest session, so it has no email or password.{' '}
+          <Link className="text-light-primary underline underline-offset-4" to="/login">Create a free account</Link>
+        </p>
+      ) : (
+        <>
+          <SettingsField label="Email">
+            <input aria-readonly="true" className={`${settingsInputClass} opacity-70`} readOnly value={email} />
+          </SettingsField>
+          <form className="flex max-w-lg flex-col items-start gap-gutter-sm" onSubmit={handlePasswordChange}>
+            <SettingsField label="New password">
+              <input
+                autoComplete="new-password"
+                className={settingsInputClass}
+                minLength={8}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                type="password"
+                value={password}
+              />
+            </SettingsField>
+            {passwordError && <p className="text-body-sm text-light-error" role="alert">{passwordError}</p>}
+            {passwordNotice && <p className="text-body-sm text-on-success-container" role="status">{passwordNotice}</p>}
+            <Button disabled={isUpdatingPassword} type="submit">
+              {isUpdatingPassword ? 'Updating…' : 'Change password'}
+            </Button>
+          </form>
+        </>
+      )}
       <div className="flex flex-col items-start gap-gutter-xs border-t border-light-outline-variant pt-gutter-md">
         <h3 className="font-title text-title-sm">Sign out</h3>
-        <p className="text-body-sm text-light-on-surface-variant">Sign out of this account on this device.</p>
+        <p className="text-body-sm text-light-on-surface-variant">
+          {isGuest
+            ? 'This ends the guest workspace. You will not be able to open it again.'
+            : 'Sign out of this account on this device.'}
+        </p>
         {signOutError && <p className="text-body-sm text-light-error" role="alert">{signOutError}</p>}
         <Button disabled={isSigningOut} onClick={() => void handleSignOut()} variant="secondary">
           {isSigningOut ? 'Signing out…' : 'Sign out'}

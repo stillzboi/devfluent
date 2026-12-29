@@ -3,6 +3,7 @@ import {
   completeOnboarding,
   getOnboardingStatus,
   getPlacementQuestions,
+  startGuestWorkspace,
   submitPlacementAnswers,
 } from '../services/onboarding'
 import type { CompleteOnboardingInput, PlacementAnswer } from '../types/onboarding'
@@ -17,7 +18,8 @@ export function useOnboardingStatus() {
   const { user } = useAuth()
   return useQuery({
     queryKey: onboardingKeys.status(user?.id ?? null),
-    queryFn: getOnboardingStatus,
+    // Guests skip the setup questions: the API gives them a ready profile.
+    queryFn: user?.is_anonymous ? startGuestWorkspace : getOnboardingStatus,
     enabled: Boolean(user),
   })
 }

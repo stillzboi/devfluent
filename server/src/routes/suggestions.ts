@@ -43,6 +43,11 @@ suggestionsRouter.use(requireAuth)
 suggestionsRouter.get('/', suggestionsRateLimit, async (request, response, next) => {
   const userId = getUserId(request, response)
   if (!userId) return
+  // New suggestions can call the AI outside its limit, and need days of history anyway.
+  if (request.user?.is_anonymous) {
+    response.json({ suggestions: [] })
+    return
+  }
 
   try {
     const suggestions = await getProfileSuggestions(userId)
